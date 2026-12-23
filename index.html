@@ -463,8 +463,8 @@ if(!profile)return;
 const autoUnlocked=profile.auto_roll_unlocked===true;
 
 const upgrades=[
-['speed','Roll speed','Shorter roll animations','Level '+profile.speed_level],
-['luck','Better luck','Improve your luck stat','Level '+profile.luck_level],
+['speed','Roll speed','Faster roll animations. Each level makes rolling noticeably quicker.','Level '+profile.speed_level],
+['luck','Better luck','Improve your chances of finding rare items.','Level '+profile.luck_level],
 ['multi','Multi-roll','Roll one additional item each time','Level '+profile.multi_level],
 ['coin','Coin Bonus','Earn 50% more coins from every roll per level.','Level '+(profile.coin_level||1)],
 ['auto','Auto Roll','Unlock automatic rolling. Start and stop whenever you want.',autoUnlocked?'UNLOCKED':'Permanent unlock']
@@ -519,7 +519,7 @@ $('rollBtn').textContent='ROLLING…';
 $('rollResult').innerHTML='';
 
 try{
-const delay=Math.max(350,1100-(Number(profile.speed_level)-1)*100);
+const delay=Math.max(150,1400-(Number(profile.speed_level)-1)*250);
 await new Promise(r=>setTimeout(r,delay));
 
 const {data,error}=await db.rpc('perform_roll');
