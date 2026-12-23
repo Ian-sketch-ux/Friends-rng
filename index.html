@@ -7,7 +7,6 @@
 <meta name="theme-color" content="#080b12">
 <title>Friends RNG</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-
 <style>
 :root {
 --bg:#080b12;--panel:#111827;--line:#263248;--text:#f5f7fb;
@@ -82,7 +81,6 @@ input{width:100%;background:#080e19;border:1px solid var(--line);border-radius:1
 }
 </style>
 </head>
-
 <body>
 <div id="authScreen" class="wrap">
 <div class="auth">
@@ -107,7 +105,6 @@ input{width:100%;background:#080e19;border:1px solid var(--line);border-radius:1
 <p style="font-size:11px">Use a unique password you don't use elsewhere.</p>
 </div>
 </div>
-
 <div id="gameScreen" class="wrap hidden">
 <header class="top">
 <div class="brand">
@@ -119,19 +116,16 @@ input{width:100%;background:#080e19;border:1px solid var(--line);border-radius:1
 <button class="linkbtn" id="logoutBtn">Log out</button>
 </div>
 </header>
-
 <section class="hero">
 <div class="eyebrow">THE FRIEND GROUP LEADERBOARD</div>
 <h1>Chase the impossible.</h1>
 <div class="muted">Every roll counts. Every rare find makes history.</div>
 </section>
-
 <div class="stats">
 <div class="stat"><small>YOUR COINS</small><strong id="coins">500</strong></div>
 <div class="stat"><small>TOTAL ROLLS</small><strong id="totalRolls">0</strong></div>
 <div class="stat"><small>BEST FIND</small><strong id="bestFind">—</strong></div>
 </div>
-
 <nav class="tabs">
 <button class="tab active" data-tab="home">✦ Home</button>
 <button class="tab" data-tab="inventory">▣ Inventory</button>
@@ -139,7 +133,6 @@ input{width:100%;background:#080e19;border:1px solid var(--line);border-radius:1
 <button class="tab" data-tab="leaderboard">♛ Leaderboard</button>
 <button class="tab" data-tab="challenges">⚑ Challenges</button>
 </nav>
-
 <main>
 <section id="tab-home">
 <div class="sectionhead">
@@ -152,22 +145,18 @@ input{width:100%;background:#080e19;border:1px solid var(--line);border-radius:1
 <div class="sectionhead"><h2>Latest discoveries</h2></div>
 <div class="card" id="recentRolls"><div class="empty">No rolls yet.</div></div>
 </section>
-
 <section id="tab-inventory" class="hidden">
 <div class="sectionhead"><h2>Your inventory</h2><span class="badge" id="inventoryCount">0 unique</span></div>
 <div class="card" id="inventoryList"><div class="empty">Your inventory is empty.</div></div>
 </section>
-
 <section id="tab-upgrades" class="hidden">
 <div class="sectionhead"><h2>Upgrade station</h2></div>
 <div class="grid" id="upgradeGrid"></div>
 </section>
-
 <section id="tab-leaderboard" class="hidden">
 <div class="sectionhead"><h2>Friend leaderboard</h2></div>
 <div class="card" id="leaderboard"><div class="empty">Loading leaderboard…</div></div>
 </section>
-
 <section id="tab-challenges" class="hidden">
 <div class="sectionhead"><h2>Challenges</h2></div>
 <div class="card" id="challengeList"><div class="empty">Challenges are coming soon.</div></div>
@@ -175,7 +164,6 @@ input{width:100%;background:#080e19;border:1px solid var(--line);border-radius:1
 </main>
 <div class="bottomnote">FRIENDS RNG · ROLL BIG · STAY LUCKY</div>
 </div>
-
 <script>
 const SUPABASE_URL='https://nwgvhhvjjyuznqbuznie.supabase.co';
 const SUPABASE_PUBLISHABLE_KEY='sb_publishable_6ofL1N61jG7RWdDcW6L-RA_qHzUcxCY';
@@ -189,12 +177,10 @@ let currentUser=null;
 let profile=null;
 let realtimeChannel=null;
 let rolling=false;
-
 const $=id=>document.getElementById(id);
 const fmt=n=>Number(n||0).toLocaleString();
 
 function sayAuth(message){$('authMsg').textContent=message||'';}
-
 function switchAuth(){
 signUpMode=!signUpMode;
 $('authTitle').textContent=signUpMode?'Create your player account.':'Your next rare roll awaits.';
@@ -206,7 +192,6 @@ $('password').setAttribute('autocomplete',signUpMode?'new-password':'current-pas
 sayAuth('');
 }
 $('switchMode').addEventListener('click',switchAuth);
-
 $('authForm').addEventListener('submit',async e=>{
 e.preventDefault();
 sayAuth('');
@@ -233,7 +218,6 @@ await bootGame();
 }catch(err){sayAuth(err.message||'Something went wrong.');}
 finally{$('authSubmit').disabled=false;$('authSubmit').textContent=signUpMode?'Create account':'Log in';}
 });
-
 $('logoutBtn').addEventListener('click',async()=>{
 if(realtimeChannel)await db.removeChannel(realtimeChannel);
 await db.auth.signOut();
@@ -241,7 +225,6 @@ currentUser=null;profile=null;
 $('gameScreen').classList.add('hidden');
 $('authScreen').classList.remove('hidden');
 });
-
 function setTab(name){
 document.querySelectorAll('main section').forEach(s=>s.classList.add('hidden'));
 $('tab-'+name).classList.remove('hidden');
@@ -252,20 +235,17 @@ if(name==='inventory')loadInventory();
 if(name==='challenges')loadChallenges();
 }
 document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>setTab(b.dataset.tab)));
-
 async function bootGame(){
 const {data:{user},error}=await db.auth.getUser();
 if(error||!user)throw error||new Error('Please log in again.');
 currentUser=user;
 $('authScreen').classList.add('hidden');
 $('gameScreen').classList.remove('hidden');
-
 const {data,error:pe}=await db.from('profiles').select('*').eq('id',user.id).single();
 if(pe)throw pe;
 profile=data;
 $('userPill').textContent=data.username;
 renderProfile();
-
 await Promise.all([
 loadInventory(),
 loadRecent(),
@@ -275,7 +255,6 @@ loadRollAvailability()
 ]);
 subscribeLive();
 }
-
 async function loadRollAvailability(){
 $('rollBtn').disabled=true;
 $('rollNote').textContent='Checking available items…';
@@ -288,7 +267,6 @@ return;
 $('rollBtn').disabled=!count;
 $('rollNote').textContent=count?count+' items ready. Good luck!':'No items available yet.';
 }
-
 function renderProfile(){
 if(!profile)return;
 $('coins').textContent=fmt(profile.coins);
@@ -297,29 +275,28 @@ $('bestFind').textContent=profile.best_item_name||'—';
 $('multiBadge').textContent=(1+Number(profile.multi_level||0))+'× roll';
 renderUpgrades();
 }
-
 async function refreshProfile(){
 const {data,error}=await db.from('profiles').select('*').eq('id',currentUser.id).single();
 if(!error&&data){profile=data;renderProfile();}
 }
-
 async function loadInventory(){
 if(!currentUser)return;
 const {data,error}=await db.from('inventory').select('item_name,rarity,quantity,created_at').eq('user_id',currentUser.id).order('created_at',{ascending:false});
-if(error){$('inventoryList').innerHTML='<div class="empty">Could not load inventory.</div>';return;}
+if(error){
+$('inventoryList').innerHTML='<div class="empty">Could not load inventory: '+esc(error.message)+'</div>';
+return;
+}
 const items=data||[];
 $('inventoryCount').textContent=items.length+' unique';
 $('inventoryList').innerHTML=items.length?items.map(i=>`
 <div class="rowitem"><div><strong>${esc(i.item_name)}</strong><div class="tag">${esc(i.rarity)}</div></div><span class="badge">×${fmt(i.quantity)}</span></div>`).join(''):'<div class="empty">Your inventory is empty.</div>';
 }
-
 async function loadRecent(){
 if(!currentUser)return;
 const {data}=await db.from('roll_history').select('item_name,rarity,created_at').eq('user_id',currentUser.id).order('created_at',{ascending:false}).limit(5);
 $('recentRolls').innerHTML=data&&data.length?data.map(i=>`
 <div class="rowitem"><div><strong>${esc(i.item_name)}</strong><div class="tag">${esc(i.rarity)}</div></div><span class="muted">${new Date(i.created_at).toLocaleString()}</span></div>`).join(''):'<div class="empty">No rolls yet.</div>';
 }
-
 async function loadLeaderboard(){
 if(!currentUser)return;
 const {data,error}=await db.from('leaderboard_view').select('*').order('best_item_weight',{ascending:true,nullsFirst:false}).limit(50);
@@ -328,7 +305,6 @@ const rows=data||[];
 $('leaderboard').innerHTML=rows.length?rows.map((p,i)=>`
 <div class="leader"><div class="rank">#${i+1}</div><div class="leadername"><strong>${esc(p.username)}${p.id===currentUser.id?' (you)':''}</strong><small>Best find: ${esc(p.best_item_name||'Nothing yet')}</small></div><span class="badge">${fmt(p.total_rolls)} rolls</span></div>`).join(''):'<div class="empty">No players yet. Invite your friends!</div>';
 }
-
 async function loadChallenges(){
 if(!currentUser)return;
 const {data,error}=await db.from('challenges').select('*').eq('active',true).order('id');
@@ -340,13 +316,11 @@ const p=byId[c.id]||{progress:0,claimed:false};
 return `<div class="rowitem"><div><strong>${esc(c.title)}</strong><p>${esc(c.description)}</p><small class="muted">Progress: ${fmt(p.progress)} / ${fmt(c.goal_amount)}</small></div><span class="badge">${fmt(c.reward_coins)} coins · ${fmt(c.reward_luck_potions)} potions</span></div>`;
 }).join('');
 }
-
 function upgradeCost(kind){
 if(kind==='speed')return Math.floor(100*Math.pow(1.65,Number(profile.speed_level)-1));
 if(kind==='luck')return Math.floor(150*Math.pow(1.8,Number(profile.luck_level)-1));
 return Math.floor(5000*Math.pow(3,Number(profile.multi_level)));
 }
-
 function renderUpgrades(){
 const upgrades=[
 ['speed','Roll speed','Shorter roll animations','Level '+profile.speed_level],
@@ -359,7 +333,6 @@ return `<article class="card upgrade"><div class="tag">${level}</div><h3>${title
 }).join('');
 document.querySelectorAll('[data-upgrade]').forEach(b=>b.addEventListener('click',()=>buyUpgrade(b.dataset.upgrade,b)));
 }
-
 async function buyUpgrade(kind,button){
 button.disabled=true;
 button.textContent='Upgrading…';
@@ -367,7 +340,6 @@ const {error}=await db.rpc('buy_upgrade',{upgrade_kind:kind});
 if(error){alert(error.message);button.disabled=false;await refreshProfile();return;}
 await refreshProfile();
 }
-
 $('rollBtn').addEventListener('click',async()=>{
 if(rolling||!currentUser||!profile)return;
 const b=$('rollBtn');
@@ -398,7 +370,6 @@ b.textContent='✦ ROLL ✦';
 await loadRollAvailability();
 }
 });
-
 function subscribeLive(){
 if(realtimeChannel)db.removeChannel(realtimeChannel);
 realtimeChannel=db.channel('friends-rng-live')
@@ -406,11 +377,9 @@ realtimeChannel=db.channel('friends-rng-live')
 .on('postgres_changes',{event:'*',schema:'public',table:'inventory'},()=>loadLeaderboard())
 .subscribe();
 }
-
 function esc(value){
 return String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 }
-
 db.auth.getSession().then(({data,error})=>{
 if(error){console.error(error);return;}
 if(data.session){
