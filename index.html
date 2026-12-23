@@ -1,0 +1,743 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#080b12">
+<title>Friends RNG</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<style>
+:root {
+--bg:#080b12;
+--panel:#111827;
+--line:#263248;
+--text:#f5f7fb;
+--muted:#98a5b8;
+--cyan:#65e5ff;
+--purple:#9b7cff;
+--green:#57e6a2;
+--gold:#ffd36b;
+}
+*{box-sizing:border-box}
+body{
+margin:0;
+background:radial-gradient(ellipse at 50% -15%,#1c2a48,transparent 48%),var(--bg);
+color:var(--text);
+font:15px/1.5 system-ui,sans-serif;
+min-height:100vh
+}
+button,input{font:inherit}
+button{cursor:pointer;color:inherit;border:0}
+.hidden{display:none!important}
+.wrap{width:min(1050px,100%);margin:auto;padding:22px 16px 100px}
+.brand{display:flex;align-items:center;gap:12px;font-weight:900;letter-spacing:.12em}
+.logo{
+width:42px;height:42px;border-radius:14px;
+display:grid;place-items:center;
+background:linear-gradient(135deg,var(--cyan),var(--purple));
+color:#07101b;font-size:23px
+}
+.muted{color:var(--muted)}
+.auth{
+width:min(430px,100%);margin:8vh auto 0;padding:28px;
+border:1px solid var(--line);border-radius:24px;
+background:#101827;box-shadow:0 24px 90px #0008
+}
+.auth h1{font-size:29px;margin:28px 0 4px}
+.auth p{color:var(--muted)}
+label{display:block;font-size:13px;margin:14px 0 6px}
+input{
+width:100%;background:#080e19;border:1px solid var(--line);
+border-radius:12px;padding:14px;color:white
+}
+.primary{
+background:linear-gradient(100deg,#5edfff,#9b7cff);
+color:#08101b;font-weight:900;border-radius:13px;
+padding:13px 18px;width:100%;margin-top:18px
+}
+.linkbtn{background:none;color:var(--cyan);padding:8px}
+.msg{min-height:22px;color:var(--gold);font-size:13px;margin-top:12px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-bottom:26px}
+.userpill{border:1px solid var(--line);background:var(--panel);padding:9px 13px;border-radius:999px}
+.hero{
+padding:28px;border-radius:24px;border:1px solid #344563;
+background:linear-gradient(125deg,#182c45,#211b40 75%,#142a38);
+position:relative;overflow:hidden
+}
+.eyebrow{color:var(--cyan);font-weight:800;letter-spacing:.18em;font-size:11px}
+.hero h1{font-size:clamp(30px,6vw,52px);line-height:1.05;margin:10px 0}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:16px 0 24px}
+.stat,.card{
+background:linear-gradient(145deg,#121c2d,#0e1522);
+border:1px solid var(--line);border-radius:18px;padding:17px
+}
+.stat small{display:block;color:var(--muted)}
+.stat strong{font-size:24px}
+.tabs{display:flex;gap:8px;overflow:auto;padding:5px 0 14px}
+.tab{
+white-space:nowrap;background:#111a2a;border:1px solid var(--line);
+padding:10px 14px;border-radius:12px;color:#b9c5d6
+}
+.tab.active{background:#243754;border-color:#5b9db5;color:white}
+.sectionhead{display:flex;align-items:center;justify-content:space-between;margin:14px 0}
+.sectionhead h2{margin:0;font-size:22px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}
+.bigroll{
+width:100%;min-height:140px;border-radius:20px;
+background:radial-gradient(circle at 50% 0,#435b92,#24264e 60%,#17172d);
+border:1px solid #6272ad;font-size:28px;font-weight:950;
+letter-spacing:.08em;transition:transform .2s
+}
+.bigroll:active{transform:scale(.985)}
+.bigroll:disabled{opacity:.55}
+.rollnote{text-align:center;color:var(--muted);font-size:13px;margin-top:10px}
+.result{
+margin-top:16px;padding:20px;border:1px solid var(--line);
+border-radius:18px;text-align:center;background:#121b2b;
+animation:pop .45s ease
+}
+.result strong{font-size:25px}
+.empty{text-align:center;padding:34px 18px;color:var(--muted);border:1px dashed #34445d;border-radius:18px}
+.rowitem{display:flex;justify-content:space-between;gap:10px;padding:13px 0;border-bottom:1px solid var(--line)}
+.tag{font-size:11px;text-transform:uppercase;letter-spacing:.1em;color:var(--cyan)}
+.upgrade{display:flex;flex-direction:column;gap:12px}
+.upgrade button{margin-top:auto;background:#253d5a;border:1px solid #416487;padding:11px;border-radius:11px;font-weight:800}
+.upgrade button:disabled{opacity:.4}
+.leader{display:flex;align-items:center;gap:12px;padding:13px;border-bottom:1px solid var(--line)}
+.leadername{flex:1}
+.leadername small{display:block;color:var(--muted)}
+.rank{font-weight:900;color:var(--gold);width:30px}
+.badge{font-size:11px;border:1px solid #43516a;border-radius:99px;padding:4px 8px;color:#c4d1e4}
+.bottomnote{text-align:center;color:#65738a;font-size:11px;margin:38px 0;letter-spacing:.15em}
+@keyframes pop{
+0%{transform:scale(.88);opacity:0}
+70%{transform:scale(1.025)}
+100%{transform:scale(1);opacity:1}
+}
+@keyframes shimmer{
+0%,100%{filter:brightness(1)}
+50%{filter:brightness(1.5)}
+}
+.spinning{animation:shimmer .55s infinite}
+@media(max-width:650px){
+.wrap{padding:16px 13px 90px}
+.auth{margin-top:5vh;padding:22px}
+.stats{gap:8px}
+.stat{padding:12px}
+.stat strong{font-size:20px}
+.grid{grid-template-columns:1fr}
+.hero{padding:23px}
+}
+</style>
+</head>
+
+<body>
+
+<div id="authScreen" class="wrap">
+<div class="auth">
+
+<div class="brand">
+<div class="logo">✦</div>
+<div>FRIENDS RNG
+<div class="muted" style="font-size:11px">THE FRIEND GROUP GAME</div>
+</div>
+</div>
+
+<h1 id="authTitle">Your next rare roll awaits.</h1>
+<p id="authSubtitle">Sign in to build your collection and compete with your friends.</p>
+
+<form id="authForm">
+<label>Username</label>
+<input id="username" autocomplete="username" minlength="3" maxlength="18" required placeholder="Your username">
+
+<label>Password</label>
+<input id="password" type="password" autocomplete="current-password" minlength="8" required placeholder="At least 8 characters">
+
+<button class="primary" id="authSubmit">Log in</button>
+</form>
+
+<div style="text-align:center;margin-top:13px">
+<span id="switchText" class="muted">New around here?</span>
+<button class="linkbtn" id="switchMode" type="button">Create account</button>
+</div>
+
+<div class="msg" id="authMsg"></div>
+<p style="font-size:12px">Use a unique password you don't use elsewhere.</p>
+
+</div>
+</div>
+
+<div id="gameScreen" class="wrap hidden">
+
+<header class="top">
+<div class="brand">
+<div class="logo">✦</div>
+<div>FRIENDS RNG
+<div class="muted" style="font-size:10px">ROLL BIG · STAY LUCKY</div>
+</div>
+</div>
+<div>
+<span class="userpill" id="userPill">Player</span>
+<button class="linkbtn" id="logoutBtn">Log out</button>
+</div>
+</header>
+
+<section class="hero">
+<div class="eyebrow">THE FRIEND GROUP LEADERBOARD</div>
+<h1>Chase the impossible.</h1>
+<div class="muted">Every roll counts. Every rare find makes history.</div>
+</section>
+
+<div class="stats">
+<div class="stat"><small>YOUR COINS</small><strong id="coins">500</strong></div>
+<div class="stat"><small>TOTAL ROLLS</small><strong id="totalRolls">0</strong></div>
+<div class="stat"><small>BEST FIND</small><strong id="bestFind">—</strong></div>
+</div>
+
+<nav class="tabs">
+<button class="tab active" data-tab="home">✦ Home</button>
+<button class="tab" data-tab="inventory">▣ Inventory</button>
+<button class="tab" data-tab="upgrades">↗ Upgrades</button>
+<button class="tab" data-tab="leaderboard">♛ Leaderboard</button>
+<button class="tab" data-tab="challenges">⚑ Challenges</button>
+</nav>
+
+<main>
+
+<section id="tab-home">
+<div class="sectionhead">
+<h2>Ready to roll?</h2>
+<span class="badge" id="multiBadge">1× roll</span>
+</div>
+
+<button class="bigroll" id="rollBtn" disabled>✦ ROLL ✦</button>
+<div class="rollnote" id="rollNote">Rolls unlock when items are added.</div>
+<div id="rollResult"></div>
+
+<div class="sectionhead"><h2>Latest discoveries</h2></div>
+<div class="card" id="recentRolls">
+<div class="empty">No rolls yet.</div>
+</div>
+</section>
+
+<section id="tab-inventory" class="hidden">
+<div class="sectionhead">
+<h2>Your inventory</h2>
+<span class="badge" id="inventoryCount">0 unique</span>
+</div>
+<div class="card" id="inventoryList">
+<div class="empty">Your inventory is empty.</div>
+</div>
+</section>
+
+<section id="tab-upgrades" class="hidden">
+<div class="sectionhead"><h2>Upgrade station</h2></div>
+<div class="grid" id="upgradeGrid"></div>
+</section>
+
+<section id="tab-leaderboard" class="hidden">
+<div class="sectionhead"><h2>Friend leaderboard</h2></div>
+<div class="card" id="leaderboard">
+<div class="empty">Loading leaderboard…</div>
+</div>
+</section>
+
+<section id="tab-challenges" class="hidden">
+<div class="sectionhead"><h2>Challenges</h2></div>
+<div class="card" id="challengeList">
+<div class="empty">Challenges are coming soon.</div>
+</div>
+</section>
+
+</main>
+<div class="bottomnote">FRIENDS RNG · ROLL BIG · STAY LUCKY</div>
+</div>
+
+<script>
+
+// SUPABASE CONNECTION
+
+const SUPABASE_URL = 'https://nwgvhhvjjyuznqbuznie.supabase.co';
+
+const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_6ofL1N61jG7RWdDcW6L-RA_qHzUcxCY';
+
+const db = window.supabase.createClient(
+SUPABASE_URL,
+SUPABASE_PUBLISHABLE_KEY
+);
+
+let signUpMode = false;
+let currentUser = null;
+let profile = null;
+let realtimeChannel = null;
+
+const $ = id => document.getElementById(id);
+const fmt = n => Number(n || 0).toLocaleString();
+
+function sayAuth(message) {
+$('authMsg').textContent = message || '';
+}
+
+function switchAuth() {
+signUpMode = !signUpMode;
+
+$('authTitle').textContent = signUpMode
+? 'Create your player account.'
+: 'Your next rare roll awaits.';
+
+$('authSubtitle').textContent = signUpMode
+? 'Pick a username and password to join your friends.'
+: 'Sign in to build your collection and compete with your friends.';
+
+$('authSubmit').textContent = signUpMode ? 'Create account' : 'Log in';
+$('switchText').textContent = signUpMode ? 'Already have an account?' : 'New around here?';
+$('switchMode').textContent = signUpMode ? 'Log in' : 'Create account';
+
+sayAuth('');
+}
+
+$('switchMode').addEventListener('click', switchAuth);
+
+$('authForm').addEventListener('submit', async e => {
+e.preventDefault();
+
+sayAuth('');
+
+const username = $('username').value.trim().toLowerCase();
+const password = $('password').value;
+
+if (!/^[a-z0-9_]{3,18}$/.test(username)) {
+sayAuth('Use 3–18 characters: letters, numbers, or underscores.');
+return;
+}
+
+if (password.length < 8) {
+sayAuth('Password must be at least 8 characters.');
+return;
+}
+
+const email = username + '@friendsrng.local';
+
+$('authSubmit').disabled = true;
+
+try {
+let result;
+
+if (signUpMode) {
+result = await db.auth.signUp({
+email,
+password,
+options: {data: {username}}
+});
+
+if (result.error) throw result.error;
+
+if (!result.data.session) {
+sayAuth('Account created. Turn off email confirmation in Supabase Auth settings, then log in.');
+return;
+}
+
+} else {
+
+result = await db.auth.signInWithPassword({
+email,
+password
+});
+
+if (result.error) throw result.error;
+}
+
+await bootGame();
+
+} catch(err) {
+sayAuth(err.message || 'Something went wrong.');
+} finally {
+$('authSubmit').disabled = false;
+$('authSubmit').textContent = signUpMode ? 'Create account' : 'Log in';
+}
+});
+
+$('logoutBtn').addEventListener('click', async () => {
+if (realtimeChannel) await db.removeChannel(realtimeChannel);
+
+await db.auth.signOut();
+
+currentUser = null;
+profile = null;
+
+$('gameScreen').classList.add('hidden');
+$('authScreen').classList.remove('hidden');
+});
+
+function setTab(name) {
+
+document.querySelectorAll('main section').forEach(s => s.classList.add('hidden'));
+
+$('tab-' + name).classList.remove('hidden');
+
+document.querySelectorAll('.tab').forEach(b => {
+b.classList.toggle('active', b.dataset.tab === name);
+});
+
+if (name === 'leaderboard') loadLeaderboard();
+if (name === 'inventory') loadInventory();
+if (name === 'challenges') loadChallenges();
+}
+
+document.querySelectorAll('.tab').forEach(b => {
+b.addEventListener('click', () => setTab(b.dataset.tab));
+});
+
+async function bootGame() {
+
+const {data:{user}, error} = await db.auth.getUser();
+
+if (error || !user) throw error || new Error('Please log in again.');
+
+currentUser = user;
+
+$('authScreen').classList.add('hidden');
+$('gameScreen').classList.remove('hidden');
+
+const {data, error:pe} = await db
+.from('profiles')
+.select('*')
+.eq('id', user.id)
+.single();
+
+if (pe) throw pe;
+
+profile = data;
+
+$('userPill').textContent = data.username;
+
+renderProfile();
+
+await Promise.all([
+loadInventory(),
+loadRecent(),
+loadLeaderboard(),
+loadChallenges()
+]);
+
+subscribeLive();
+}
+
+function renderProfile() {
+
+if (!profile) return;
+
+$('coins').textContent = fmt(profile.coins);
+$('totalRolls').textContent = fmt(profile.total_rolls);
+
+$('multiBadge').textContent =
+(1 + Number(profile.multi_level || 0)) + '× roll';
+
+renderUpgrades();
+}
+
+async function refreshProfile() {
+
+const {data, error} = await db
+.from('profiles')
+.select('*')
+.eq('id', currentUser.id)
+.single();
+
+if (!error && data) {
+profile = data;
+renderProfile();
+}
+}
+
+async function loadInventory() {
+
+if (!currentUser) return;
+
+const {data, error} = await db
+.from('inventory')
+.select('item_name,rarity,quantity,created_at')
+.eq('user_id', currentUser.id)
+.order('created_at', {ascending:false});
+
+if (error) {
+$('inventoryList').innerHTML = '<div class="empty">Could not load inventory.</div>';
+return;
+}
+
+const items = data || [];
+
+$('inventoryCount').textContent = items.length + ' unique';
+
+$('inventoryList').innerHTML = items.length
+? items.map(i => `
+<div class="rowitem">
+<div>
+<strong>${esc(i.item_name)}</strong>
+<div class="tag">${esc(i.rarity)}</div>
+</div>
+<span class="badge">×${fmt(i.quantity)}</span>
+</div>`).join('')
+: '<div class="empty">Your inventory is empty.</div>';
+}
+
+async function loadRecent() {
+
+if (!currentUser) return;
+
+const {data} = await db
+.from('roll_history')
+.select('item_name,rarity,created_at')
+.eq('user_id', currentUser.id)
+.order('created_at', {ascending:false})
+.limit(5);
+
+$('recentRolls').innerHTML = data && data.length
+? data.map(i => `
+<div class="rowitem">
+<div>
+<strong>${esc(i.item_name)}</strong>
+<div class="tag">${esc(i.rarity)}</div>
+</div>
+<span class="muted">${new Date(i.created_at).toLocaleString()}</span>
+</div>`).join('')
+: '<div class="empty">No rolls yet.</div>';
+}
+
+async function loadLeaderboard() {
+
+if (!currentUser) return;
+
+const {data, error} = await db
+.from('leaderboard_view')
+.select('*')
+.order('best_item_weight', {ascending:true, nullsFirst:false})
+.limit(50);
+
+if (error) {
+$('leaderboard').innerHTML =
+'<div class="empty">Could not load leaderboard. Check your setup SQL.</div>';
+return;
+}
+
+const rows = data || [];
+
+$('leaderboard').innerHTML = rows.length
+? rows.map((p,i) => `
+<div class="leader">
+<div class="rank">#${i+1}</div>
+<div class="leadername">
+<strong>${esc(p.username)}${p.id === currentUser.id ? ' (you)' : ''}</strong>
+<small>Best find: ${esc(p.best_item_name || 'Nothing yet')}</small>
+</div>
+<span class="badge">${fmt(p.total_rolls)} rolls</span>
+</div>`).join('')
+: '<div class="empty">No players yet. Invite your friends!</div>';
+}
+
+async function loadChallenges() {
+
+if (!currentUser) return;
+
+const {data,error} = await db
+.from('challenges')
+.select('*')
+.eq('active',true)
+.order('id');
+
+if (error || !data || !data.length) {
+$('challengeList').innerHTML =
+'<div class="empty">Challenges are coming soon.</div>';
+return;
+}
+
+const {data:progress} = await db
+.from('player_challenges')
+.select('*')
+.eq('user_id',currentUser.id);
+
+const byId = Object.fromEntries(
+(progress || []).map(p => [p.challenge_id,p])
+);
+
+$('challengeList').innerHTML = data.map(c => {
+
+const p = byId[c.id] || {progress:0,claimed:false};
+
+return `
+<div class="rowitem">
+<div>
+<strong>${esc(c.title)}</strong>
+<p>${esc(c.description)}</p>
+<small class="muted">Progress: ${fmt(p.progress)} / ${fmt(c.goal_amount)}</small>
+</div>
+<span class="badge">${fmt(c.reward_coins)} coins · ${fmt(c.reward_luck_potions)} potions</span>
+</div>`;
+
+}).join('');
+}
+
+function upgradeCost(kind) {
+
+if (kind === 'speed')
+return Math.floor(100 * Math.pow(1.65, Number(profile.speed_level)-1));
+
+if (kind === 'luck')
+return Math.floor(150 * Math.pow(1.8, Number(profile.luck_level)-1));
+
+return Math.floor(5000 * Math.pow(3, Number(profile.multi_level)));
+}
+
+function renderUpgrades() {
+
+const upgrades = [
+['speed','Roll speed','Shorter roll animations','Level '+profile.speed_level],
+['luck','Better luck','Improve your luck stat','Level '+profile.luck_level],
+['multi','Multi-roll','Roll one additional item each time','Level '+profile.multi_level]
+];
+
+$('upgradeGrid').innerHTML = upgrades.map(([kind,title,desc,level]) => {
+
+const cost = upgradeCost(kind);
+
+return `
+<article class="card upgrade">
+<div class="tag">${level}</div>
+<h3>${title}</h3>
+<p>${desc}</p>
+<button data-upgrade="${kind}" ${Number(profile.coins)<cost?'disabled':''}>
+Upgrade · ${fmt(cost)} coins
+</button>
+</article>`;
+
+}).join('');
+
+document.querySelectorAll('[data-upgrade]').forEach(b => {
+b.addEventListener('click', () => buyUpgrade(b.dataset.upgrade,b));
+});
+}
+
+async function buyUpgrade(kind,button) {
+
+button.disabled = true;
+button.textContent = 'Upgrading…';
+
+const {error} = await db.rpc('buy_upgrade', {
+upgrade_kind:kind
+});
+
+if (error) {
+alert(error.message);
+button.disabled = false;
+return;
+}
+
+await refreshProfile();
+}
+
+$('rollBtn').addEventListener('click', async () => {
+
+const b = $('rollBtn');
+
+b.disabled = true;
+b.classList.add('spinning');
+b.textContent = 'ROLLING…';
+
+$('rollResult').innerHTML = '';
+
+const delay = Math.max(
+350,
+1100 - (Number(profile.speed_level)-1)*100
+);
+
+await new Promise(r => setTimeout(r,delay));
+
+const {data,error} = await db.rpc('perform_roll');
+
+b.classList.remove('spinning');
+b.disabled = false;
+b.textContent = '✦ ROLL ✦';
+
+if (error) {
+$('rollResult').innerHTML =
+`<div class="result">${esc(error.message)}</div>`;
+return;
+}
+
+const results = data || [];
+
+$('rollResult').innerHTML = results.map(item => `
+<div class="result">
+<div class="eyebrow">YOU ROLLED</div>
+<strong>${esc(item.item_name)}</strong>
+<div class="tag">${esc(item.rarity)}</div>
+</div>`).join('');
+
+await Promise.all([
+refreshProfile(),
+loadInventory(),
+loadRecent(),
+loadLeaderboard()
+]);
+
+});
+
+function subscribeLive() {
+
+if (realtimeChannel) db.removeChannel(realtimeChannel);
+
+realtimeChannel = db.channel('friends-rng-live')
+
+.on('postgres_changes',{
+event:'*',
+schema:'public',
+table:'profiles'
+},() => {
+refreshProfile();
+loadLeaderboard();
+})
+
+.on('postgres_changes',{
+event:'*',
+schema:'public',
+table:'inventory'
+},() => loadLeaderboard())
+
+.subscribe();
+}
+
+function esc(value) {
+
+return String(value ?? '').replace(/[&<>"']/g,c => ({
+'&':'&amp;',
+'<':'&lt;',
+'>':'&gt;',
+'"':'&quot;',
+"'":'&#39;'
+}[c]));
+
+}
+
+db.auth.getSession().then(({data}) => {
+
+if (data.session) {
+
+bootGame().catch(err => {
+
+console.error(err);
+
+$('authScreen').classList.remove('hidden');
+$('gameScreen').classList.add('hidden');
+
+sayAuth('Could not load your player profile: ' + err.message);
+
+});
+
+}
+
+});
+
+</script>
+</body>
+</html>
