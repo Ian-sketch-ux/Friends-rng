@@ -72,7 +72,6 @@ input{width:100%;background:#080e19;border:1px solid var(--line);border-radius:1
 .bottomnote{text-align:center;color:#65738a;font-size:9px;margin:7px 0 0;letter-spacing:.15em;flex-shrink:0}
 @keyframes pop{0%{transform:scale(.88);opacity:0}70%{transform:scale(1.025)}100%{transform:scale(1);opacity:1}}
 @keyframes shimmer{0%,100%{filter:brightness(1)}50%{filter:brightness(1.5)}}
-.spinning{animation:shimmer .55s infinite}
 @media(max-width:650px){
 .wrap{padding:10px 11px}.auth{padding:21px}.stats{gap:6px}
 .stat{padding:9px 7px}.stat strong{font-size:17px}
@@ -303,7 +302,15 @@ const {data,error}=await db.from('leaderboard_view').select('*').order('best_ite
 if(error){$('leaderboard').innerHTML='<div class="empty">Could not load leaderboard. Check your setup SQL.</div>';return;}
 const rows=data||[];
 $('leaderboard').innerHTML=rows.length?rows.map((p,i)=>`
-<div class="leader"><div class="rank">#${i+1}</div><div class="leadername"><strong>${esc(p.username)}${p.id===currentUser.id?' (you)':''}</strong><small>Best find: ${esc(p.best_item_name||'Nothing yet')}</small></div><span class="badge">${fmt(p.total_rolls)} rolls</span></div>`).join(''):'<div class="empty">No players yet. Invite your friends!</div>';
+<div class="leader">
+<div class="rank">#${i+1}</div>
+<div class="leadername">
+<strong>${esc(p.username)}${p.id===currentUser.id?' (you)':''}</strong>
+<small>Best find: ${esc(p.best_item_name||'Nothing yet')}</small>
+<small>Chance: ${esc(p.best_item_rarity||'—')}</small>
+</div>
+<span class="badge">${fmt(p.total_rolls)} rolls</span>
+</div>`).join(''):'<div class="empty">No players yet. Invite your friends!</div>';
 }
 async function loadChallenges(){
 if(!currentUser)return;
