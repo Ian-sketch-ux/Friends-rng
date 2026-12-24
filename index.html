@@ -991,39 +991,128 @@ await loadChallenges();
 if(kind==='auto')alert('Auto Roll unlocked! Go to Home to use it.');
 }
 
-/* ROLLING */
+/* ROLLING + 9 RARITY CUTSCENES */
+
+let skipCurrentCutscene=false;
+let activeCutsceneTimer=null;
+
+const cutsceneSettings={
+common:{duration:850,icon:'✦'},
+uncommon:{duration:1100,icon:'🍀'},
+rare:{duration:1400,icon:'💎'},
+epic:{duration:1750,icon:'🌀'},
+legendary:{duration:2100,icon:'👑'},
+mythic:{duration:2450,icon:'🔥'},
+secret:{duration:2800,icon:'🌌'},
+divine:{duration:3400,icon:'☀️'},
+origin:{duration:4800,icon:'✧'}
+};
+
+function playRarityCutscene(item){
+return new Promise(resolve=>{
+const rarity=getRarity(item.rarity);
+const key=rarity.className;
+const settings=cutsceneSettings[key]||cutsceneSettings.common;
+const overlay=$('cutsceneOverlay');
+
+skipCurrentCutscene=false;
+
+overlay.className='active '+key;
+overlay.style.setProperty('--scene-color',rarity.color);
+$('sceneIcon').textContent=settings.icon;
+$('sceneRarity').textContent=rarity.label.toUpperCase();
+$('sceneRarity').style.color=rarity.color;
+$('sceneItem').textContent=item.item_name;
+$('sceneItem').style.color='#fff';
+
+if(key==='legendary'||key==='mythic'||key==='secret'||key==='divine'||key==='origin'){
+overlay.classList.add('reveal');
+}
+
+const finish=()=>{
+clearTimeout(activeCutsceneTimer);
+activeCutsceneTimer=null;
+$('sceneSkip').removeEventListener('click',skip);
+overlay.classList.remove('active','reveal');
+resolve();
+};
+
+const skip=()=>{
+skipCurrentCutscene=true;
+finish();
+};
+
+$('sceneSkip').addEventListener('click',skip);
+
+activeCutsceneTimer=setTimeout(finish,settings.duration);
+});
+}
+
+function renderRollResult(item){
+const rarity=getRarity(item.rarity);
+const result=document.createElement('div');
+result.className='result';
+result.style.borderColor=rarity.color+'66';
+result.style.boxShadow='inset 0 0 20px '+rarity.color+'12';
+result.innerHTML=`
+<div class="eyebrow">YOU ROLLED</div>
+<strong>${esc(item.item_name)}</strong>
+<div style="color:${rarity.color};font-weight:950;margin-top:5px">
+${esc(rarity.label.toUpperCase())}
+</div>`;
+$('rollResult').appendChild(result);
+}
+
 async function performOneRoll(){
 if(rolling||!currentUser||!profile)return false;
+
 rolling=true;
 $('rollBtn').disabled=true;
 $('rollBtn').textContent='ROLLING…';
 $('rollResult').innerHTML='';
+
 try{
 const speedLevel=Math.min(70,Math.max(1,Number(profile.speed_level)||1));
 const delay=1400-((speedLevel-1)*(1150/69));
-await new Promise(r=>setTimeout(r,delay));
+
+await new Promise(resolve=>setTimeout(resolve,delay));
+
 const {data,error}=await db.rpc('perform_roll');
 if(error)throw error;
+
 const results=data||[];
-if(!results.length)throw new Error('The roll returned no items. Check the perform_roll function.');
-$('rollResult').innerHTML=results.map(item=>{
-const rarity=getRarity(item.rarity);
-return `
-<div class="result" style="border-color:${rarity.color}66;box-shadow:inset 0 0 20px ${rarity.color}12">
-<div class="eyebrow">YOU ROLLED</div>
-<strong>${esc(item.item_name)}</strong>
-<div style="color:${rarity.color};font-weight:950;margin-top:5px">${esc(rarity.label.toUpperCase())}</div>
-</div>`;
-}).join('');
+if(!results.length){
+throw new Error('The roll returned no items. Check the perform_roll function.');
+}
+
+/* SHOW EACH ITEM WITH ITS OWN CUTSCENE */
+for(const item of results){
+await playRarityCutscene(item);
+renderRollResult(item);
+}
+
+/* UPDATE PLAYER DATA AFTER ALL REVEALS */
 await Promise.all([
-refreshProfile(),loadInventory(),loadRecent(),loadLeaderboard(),loadChallenges(),loadBestFind()
+refreshProfile(),
+loadInventory(),
+loadRecent(),
+loadLeaderboard(),
+loadChallenges(),
+loadBestFind()
 ]);
+
 return true;
+
 }catch(err){
-$('rollResult').innerHTML=`<div class="result">${esc(err.message||'Something went wrong.')}</div>`;
+$('rollResult').innerHTML=
+`<div class="result">${esc(err.message||'Something went wrong.')}</div>`;
 $('rollNote').textContent='Something went wrong. Check the message above.';
 return false;
+
 }finally{
+clearTimeout(activeCutsceneTimer);
+activeCutsceneTimer=null;
+$('cutsceneOverlay').classList.remove('active','reveal');
 rolling=false;
 $('rollBtn').textContent='✦ ROLL ✦';
 await loadRollAvailability();
@@ -1034,9 +1123,10 @@ $('rollBtn').addEventListener('click',async()=>{
 if(autoRunning)return;
 $('rollNote').textContent='Good luck…';
 await performOneRoll();
-if(!autoRunning)$('rollNote').textContent='Roll again whenever you are ready!';
+if(!autoRunning){
+$('rollNote').textContent='Roll again whenever you are ready!';
+}
 });
-
 /* AUTO ROLL */
 async function startAutoRoll(){
 if(autoRunning||!profile||profile.auto_roll_unlocked!==true)return;
