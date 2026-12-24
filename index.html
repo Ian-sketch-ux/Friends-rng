@@ -75,8 +75,6 @@ input{width:100%;background:#080e19;border:1px solid var(--line);border-radius:1
 .auto-stop{background:#512b3a;border:1px solid #a34e69;color:white}
 .auto-status{text-align:center;color:var(--green);font-size:12px;margin-top:8px}
 .bottomnote{text-align:center;color:#65738a;font-size:9px;margin:7px 0 0;letter-spacing:.15em;flex-shrink:0}
-
-/* CHALLENGES */
 .challenge-card{background:linear-gradient(145deg,#151f32,#101827);border:1px solid #30415c;border-radius:15px;padding:14px;margin-bottom:10px}
 .challenge-top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
 .challenge-title{font-size:15px;font-weight:900}
@@ -107,7 +105,6 @@ input{width:100%;background:#080e19;border:1px solid var(--line);border-radius:1
 </style>
 </head>
 <body>
-
 <div id="authScreen" class="wrap">
 <div class="auth">
 <div class="brand">
@@ -143,20 +140,17 @@ input{width:100%;background:#080e19;border:1px solid var(--line);border-radius:1
 <button class="linkbtn" id="logoutBtn">Log out</button>
 </div>
 </header>
-
 <section class="hero">
 <div class="eyebrow">THE FRIEND GROUP LEADERBOARD</div>
 <h1>Chase the impossible.</h1>
 <div class="muted">Every roll counts. Every rare find makes history.</div>
 </section>
-
 <div class="stats">
 <div class="stat"><small>YOUR COINS</small><strong id="coins">500</strong></div>
 <div class="stat"><small>TOTAL ROLLS</small><strong id="totalRolls">0</strong></div>
 <div class="stat"><small>BEST FIND</small><strong id="bestFind">—</strong></div>
 <div class="stat potion-stat"><small>LUCK POTIONS 🧪</small><strong id="luckPotions">0</strong></div>
 </div>
-
 <nav class="tabs">
 <button class="tab active" data-tab="home">✦ Home</button>
 <button class="tab" data-tab="inventory">▣ Inventory</button>
@@ -164,7 +158,6 @@ input{width:100%;background:#080e19;border:1px solid var(--line);border-radius:1
 <button class="tab" data-tab="leaderboard">♛ Leaderboard</button>
 <button class="tab" data-tab="challenges">⚑ Challenges</button>
 </nav>
-
 <main>
 <section id="tab-home">
 <div class="sectionhead">
@@ -182,22 +175,18 @@ input{width:100%;background:#080e19;border:1px solid var(--line);border-radius:1
 <div class="sectionhead"><h2>Latest discoveries</h2></div>
 <div class="card" id="recentRolls"><div class="empty">No rolls yet.</div></div>
 </section>
-
 <section id="tab-inventory" class="hidden">
 <div class="sectionhead"><h2>Your inventory</h2><span class="badge" id="inventoryCount">0 unique</span></div>
 <div class="card" id="inventoryList"><div class="empty">Your inventory is empty.</div></div>
 </section>
-
 <section id="tab-upgrades" class="hidden">
 <div class="sectionhead"><h2>Upgrade station</h2></div>
 <div class="grid" id="upgradeGrid"></div>
 </section>
-
 <section id="tab-leaderboard" class="hidden">
 <div class="sectionhead"><h2>Friend leaderboard</h2></div>
 <div class="card" id="leaderboard"><div class="empty">Loading leaderboard…</div></div>
 </section>
-
 <section id="tab-challenges" class="hidden">
 <div class="sectionhead">
 <h2>Challenges</h2>
@@ -208,13 +197,12 @@ input{width:100%;background:#080e19;border:1px solid var(--line);border-radius:1
 <div id="challengeList"><div class="empty">Loading challenges…</div></div>
 </section>
 </main>
-
 <div class="bottomnote">FRIENDS RNG · ROLL BIG · STAY LUCKY</div>
 </div>
 
 <script>
 const SUPABASE_URL='https://nwgvhhvjjyuznqbuznie.supabase.co';
-const SUPABASE_PUBLISHABLE_KEY='sb_publishable_6ofL1N6G7RWdDcW6L-RA_qHzUcxCY';
+const SUPABASE_PUBLISHABLE_KEY='sb_publishable_991VpZQfrOrzBg4SsLRoJw_rnoQjIAQ';
 
 const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY,{
 auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,storage:window.localStorage}
@@ -376,8 +364,6 @@ renderProfile();
 }
 }
 
-/* BEST FIND: GET THE RAREST ITEM FROM ROLL HISTORY */
-
 async function loadBestFind(){
 if(!currentUser)return;
 
@@ -462,8 +448,6 @@ $('leaderboard').innerHTML=rows.length?rows.map((p,i)=>`
 <span class="badge">${fmt(p.total_rolls)} rolls</span>
 </div>`).join(''):'<div class="empty">No players yet. Invite your friends!</div>';
 }
-
-/* CHALLENGE SYSTEM */
 
 async function loadChallenges(){
 if(!currentUser)return;
@@ -581,8 +565,6 @@ await loadChallenges();
 
 $('refreshChallengesBtn').addEventListener('click',loadChallenges);
 
-/* UPGRADES */
-
 function upgradeCost(kind){
 if(kind==='speed')return Math.floor(100*Math.pow(1.65,Number(profile.speed_level)-1));
 if(kind==='luck')return Math.floor(150*Math.pow(1.8,Number(profile.luck_level)-1));
@@ -644,8 +626,6 @@ if(kind==='auto'){
 alert('Auto Roll unlocked! Go to Home to use it.');
 }
 }
-
-/* ROLLING */
 
 async function performOneRoll(){
 if(rolling||!currentUser||!profile)return false;
@@ -736,8 +716,6 @@ $('autoStartBtn').disabled=false;
 
 $('autoStartBtn').addEventListener('click',startAutoRoll);
 $('autoStopBtn').addEventListener('click',stopAutoRoll);
-
-/* LIVE UPDATES */
 
 function subscribeLive(){
 if(realtimeChannel)db.removeChannel(realtimeChannel);
