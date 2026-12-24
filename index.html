@@ -93,6 +93,8 @@ input{width:100%;background:#080e19;border:1px solid var(--line);border-radius:1
 .claim-btn:disabled{opacity:.5;cursor:not-allowed}
 .challenge-message{font-size:12px;color:var(--gold);margin-top:8px}
 .potion-stat strong{color:#b69aff}
+#updateNotice{position:fixed;top:20px;left:50%;transform:translateX(-50%);z-index:999999;width:90%;max-width:420px;padding:16px;background:linear-gradient(135deg,#263bff,#713cff);color:white;text-align:center;font-weight:bold;font-size:16px;border-radius:14px;box-shadow:0 8px 30px #0008;animation:noticeIn .35s ease}
+@keyframes noticeIn{from{opacity:0;transform:translate(-50%,-20px)}to{opacity:1;transform:translate(-50%,0)}}
 @keyframes pop{0%{transform:scale(.88);opacity:0}70%{transform:scale(1.025)}100%{transform:scale(1);opacity:1}}
 @media(max-width:650px){
 .wrap{padding:10px 11px}.auth{padding:21px}.stats{gap:6px}
@@ -105,6 +107,19 @@ input{width:100%;background:#080e19;border:1px solid var(--line);border-radius:1
 </style>
 </head>
 <body>
+
+<div id="updateNotice">
+🎉 FRIENDS RNG UPDATE! 🎉<br><br>
+There's a new update! Please close and reopen the app to get the latest version.
+</div>
+
+<script>
+setTimeout(()=>{
+const notice=document.getElementById('updateNotice');
+if(notice)notice.remove();
+},10000);
+</script>
+
 <div id="authScreen" class="wrap">
 <div class="auth">
 <div class="brand">
@@ -140,17 +155,20 @@ input{width:100%;background:#080e19;border:1px solid var(--line);border-radius:1
 <button class="linkbtn" id="logoutBtn">Log out</button>
 </div>
 </header>
+
 <section class="hero">
 <div class="eyebrow">THE FRIEND GROUP LEADERBOARD</div>
 <h1>Chase the impossible.</h1>
 <div class="muted">Every roll counts. Every rare find makes history.</div>
 </section>
+
 <div class="stats">
 <div class="stat"><small>YOUR COINS</small><strong id="coins">500</strong></div>
 <div class="stat"><small>TOTAL ROLLS</small><strong id="totalRolls">0</strong></div>
 <div class="stat"><small>BEST FIND</small><strong id="bestFind">—</strong></div>
 <div class="stat potion-stat"><small>LUCK POTIONS 🧪</small><strong id="luckPotions">0</strong></div>
 </div>
+
 <nav class="tabs">
 <button class="tab active" data-tab="home">✦ Home</button>
 <button class="tab" data-tab="inventory">▣ Inventory</button>
@@ -158,6 +176,7 @@ input{width:100%;background:#080e19;border:1px solid var(--line);border-radius:1
 <button class="tab" data-tab="leaderboard">♛ Leaderboard</button>
 <button class="tab" data-tab="challenges">⚑ Challenges</button>
 </nav>
+
 <main>
 <section id="tab-home">
 <div class="sectionhead">
@@ -175,18 +194,22 @@ input{width:100%;background:#080e19;border:1px solid var(--line);border-radius:1
 <div class="sectionhead"><h2>Latest discoveries</h2></div>
 <div class="card" id="recentRolls"><div class="empty">No rolls yet.</div></div>
 </section>
+
 <section id="tab-inventory" class="hidden">
 <div class="sectionhead"><h2>Your inventory</h2><span class="badge" id="inventoryCount">0 unique</span></div>
 <div class="card" id="inventoryList"><div class="empty">Your inventory is empty.</div></div>
 </section>
+
 <section id="tab-upgrades" class="hidden">
 <div class="sectionhead"><h2>Upgrade station</h2></div>
 <div class="grid" id="upgradeGrid"></div>
 </section>
+
 <section id="tab-leaderboard" class="hidden">
 <div class="sectionhead"><h2>Friend leaderboard</h2></div>
 <div class="card" id="leaderboard"><div class="empty">Loading leaderboard…</div></div>
 </section>
+
 <section id="tab-challenges" class="hidden">
 <div class="sectionhead">
 <h2>Challenges</h2>
@@ -563,14 +586,13 @@ await refreshProfile();
 await loadChallenges();
 }
 
-$('refreshChallengesBtn').addEventListener('click',loadChallenges);
-
+/* UPDATED UPGRADE PRICES */
 function upgradeCost(kind){
-if(kind==='speed')return Math.floor(100*Math.pow(1.65,Number(profile.speed_level)-1));
-if(kind==='luck')return Math.floor(150*Math.pow(1.8,Number(profile.luck_level)-1));
-if(kind==='multi')return Math.floor(5000*Math.pow(3,Number(profile.multi_level)));
-if(kind==='coin')return Math.floor(250*Math.pow(1.8,Number(profile.coin_level||1)-1));
-return 25000;
+if(kind==='speed')return Math.floor(100*Math.pow(1.35,Number(profile.speed_level)-1));
+if(kind==='luck')return Math.floor(150*Math.pow(1.4,Number(profile.luck_level)-1));
+if(kind==='multi')return Math.floor(1000*Math.pow(1.7,Number(profile.multi_level)));
+if(kind==='coin')return Math.floor(200*Math.pow(1.4,Number(profile.coin_level||1)-1));
+return 10000;
 }
 
 function renderUpgrades(){
@@ -579,9 +601,9 @@ if(!profile)return;
 const autoUnlocked=profile.auto_roll_unlocked===true;
 
 const upgrades=[
-['speed','Roll speed','Faster roll animations. Each level makes rolling noticeably quicker.','Level '+profile.speed_level],
+['speed','Roll speed','Faster roll animations. Each level makes rolling quicker.','Level '+profile.speed_level],
 ['luck','Better luck','Improve your chances of finding rare items.','Level '+profile.luck_level],
-['multi','Multi-roll','Roll one additional item each time','Level '+profile.multi_level],
+['multi','Multi-roll','Roll one additional item each time.','Level '+profile.multi_level],
 ['coin','Coin Bonus','Earn more coins from every roll.','Level '+(profile.coin_level||1)],
 ['auto','Auto Roll','Unlock automatic rolling. Start and stop whenever you want.',autoUnlocked?'UNLOCKED':'Permanent unlock']
 ];
@@ -589,14 +611,19 @@ const upgrades=[
 $('upgradeGrid').innerHTML=upgrades.map(([kind,title,desc,level])=>{
 const cost=upgradeCost(kind);
 const owned=kind==='auto'&&autoUnlocked;
+const maxed=
+(kind==='speed'&&Number(profile.speed_level)>=70)||
+(kind==='luck'&&Number(profile.luck_level)>=70)||
+(kind==='multi'&&Number(profile.multi_level)>=20)||
+(kind==='coin'&&Number(profile.coin_level)>=70);
 const cannotAfford=Number(profile.coins)<cost;
 
 return `<article class="card upgrade">
 <div class="tag">${level}</div>
 <h3>${title}</h3>
 <p>${desc}</p>
-<button data-upgrade="${kind}" ${owned||cannotAfford?'disabled':''}>
-${owned?'Already unlocked':(kind==='auto'?'Unlock · ':'Upgrade · ')+fmt(cost)+' coins'}
+<button data-upgrade="${kind}" ${owned||maxed||cannotAfford?'disabled':''}>
+${owned?'Already unlocked':maxed?'MAX LEVEL':(kind==='auto'?'Unlock · ':'Upgrade · ')+fmt(cost)+' coins'}
 </button>
 </article>`;
 }).join('');
@@ -636,7 +663,10 @@ $('rollBtn').textContent='ROLLING…';
 $('rollResult').innerHTML='';
 
 try{
-const delay=Math.max(150,1400-(Number(profile.speed_level)-1)*250);
+/* Speed now improves gradually through all 70 levels */
+const speedLevel=Math.min(70,Math.max(1,Number(profile.speed_level)||1));
+const delay=1400-((speedLevel-1)*(1150/69));
+
 await new Promise(r=>setTimeout(r,delay));
 
 const {data,error}=await db.rpc('perform_roll');
@@ -716,6 +746,8 @@ $('autoStartBtn').disabled=false;
 
 $('autoStartBtn').addEventListener('click',startAutoRoll);
 $('autoStopBtn').addEventListener('click',stopAutoRoll);
+
+$('refreshChallengesBtn').addEventListener('click',loadChallenges);
 
 function subscribeLive(){
 if(realtimeChannel)db.removeChannel(realtimeChannel);
