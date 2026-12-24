@@ -65,9 +65,29 @@ input{width:100%;background:#080e19;border:1px solid var(--line);border-radius:1
 .upgrade button{margin-top:auto;background:#253d5a;border:1px solid #416487;padding:10px;border-radius:11px;font-weight:800;font-size:12px}
 .upgrade button:disabled{opacity:.4;cursor:not-allowed}
 .leader{display:flex;align-items:center;gap:10px;padding:11px;border-bottom:1px solid var(--line)}
-.leadername{flex:1}
+.leadername{flex:1;min-width:0}
 .leadername small{display:block;color:var(--muted)}
 .rank{font-weight:900;color:var(--gold);width:25px}
+
+/* ONLINE STATUS DOTS */
+.online-dot,.offline-dot{
+display:inline-block;
+width:9px;
+height:9px;
+border-radius:50%;
+margin-right:7px;
+vertical-align:middle;
+flex-shrink:0;
+}
+.online-dot{
+background:#35e879;
+box-shadow:0 0 8px #35e87999;
+}
+.offline-dot{
+background:#687386;
+box-shadow:0 0 4px #68738655;
+}
+
 .badge{font-size:10px;border:1px solid #43516a;border-radius:99px;padding:4px 7px;color:#c4d1e4;white-space:nowrap}
 .auto-controls{display:flex;gap:8px;margin-top:10px}
 .auto-controls button{flex:1;padding:12px;border-radius:12px;font-weight:900}
@@ -206,7 +226,10 @@ if(notice)notice.remove();
 </section>
 
 <section id="tab-leaderboard" class="hidden">
-<div class="sectionhead"><h2>Friend leaderboard</h2></div>
+<div class="sectionhead">
+<h2>Friend leaderboard</h2>
+<span class="badge"><span class="online-dot"></span>Online <span class="offline-dot" style="margin-left:8px"></span>Offline</span>
+</div>
 <div class="card" id="leaderboard"><div class="empty">Loading leaderboard…</div></div>
 </section>
 
@@ -237,6 +260,9 @@ let profile=null;
 let realtimeChannel=null;
 let rolling=false;
 let autoRunning=false;
+
+/* Tracks which player IDs are currently online */
+let onlineUserIds=new Set();
 
 const $=id=>document.getElementById(id);
 const fmt=n=>Number(n||0).toLocaleString();
@@ -298,7 +324,11 @@ $('authSubmit').textContent=signUpMode?'Create account':'Log in';
 
 $('logoutBtn').addEventListener('click',async()=>{
 stopAutoRoll();
-if(realtimeChannel)await db.removeChannel(realtimeChannel);
+if(realtimeChannel){
+await db.removeChannel(realtimeChannel);
+realtimeChannel=null;
+}
+onlineUserIds.clear();
 await db.auth.signOut();
 currentUser=null;
 profile=null;
@@ -445,6 +475,7 @@ $('recentRolls').innerHTML=data&&data.length?data.map(i=>`
 </div>`).join(''):'<div class="empty">No rolls yet.</div>';
 }
 
+/* LEADERBOARD WITH LIVE ONLINE DOTS */
 async function loadLeaderboard(){
 if(!currentUser)return;
 
@@ -460,16 +491,23 @@ return;
 
 const rows=data||[];
 
-$('leaderboard').innerHTML=rows.length?rows.map((p,i)=>`
+$('leaderboard').innerHTML=rows.length?rows.map((p,i)=>{
+const isOnline=onlineUserIds.has(String(p.id));
+
+return `
 <div class="leader">
 <div class="rank">#${i+1}</div>
 <div class="leadername">
-<strong>${esc(p.username)}${p.id===currentUser.id?' (you)':''}</strong>
+<strong>
+<span class="${isOnline?'online-dot':'offline-dot'}" title="${isOnline?'Online':'Offline'}" aria-label="${isOnline?'Online':'Offline'}"></span>
+${esc(p.username)}${p.id===currentUser.id?' (you)':''}
+</strong>
 <small>Best find: ${esc(p.best_item_name||'Nothing yet')}</small>
 <small>Chance: ${esc(p.best_item_rarity||'—')}</small>
 </div>
 <span class="badge">${fmt(p.total_rolls)} rolls</span>
-</div>`).join(''):'<div class="empty">No players yet. Invite your friends!</div>';
+</div>`;
+}).join(''):'<div class="empty">No players yet. Invite your friends!</div>';
 }
 
 async function loadChallenges(){
@@ -663,7 +701,6 @@ $('rollBtn').textContent='ROLLING…';
 $('rollResult').innerHTML='';
 
 try{
-/* Speed now improves gradually through all 70 levels */
 const speedLevel=Math.min(70,Math.max(1,Number(profile.speed_level)||1));
 const delay=1400-((speedLevel-1)*(1150/69));
 
@@ -749,11 +786,47 @@ $('autoStopBtn').addEventListener('click',stopAutoRoll);
 
 $('refreshChallengesBtn').addEventListener('click',loadChallenges);
 
+/* LIVE SUPABASE PRESENCE + EXISTING DATABASE UPDATES */
 function subscribeLive(){
-if(realtimeChannel)db.removeChannel(realtimeChannel);
+if(realtimeChannel){
+db.removeChannel(realtimeChannel);
+realtimeChannel=null;
+}
 
-realtimeChannel=db.channel('friends-rng-live')
-.on('postgres_changes',{event:'*',schema:'public',table:'profiles'},()=>{
+onlineUserIds.clear();
+
+const channel=db.channel('friends-rng-online',{
+config:{
+presence:{
+key:String(currentUser.id)
+}
+}
+});
+
+realtimeChannel=channel;
+
+/* When someone joins, leaves, or reconnects, update the dots */
+channel.on('presence',{event:'sync'},()=>{
+const state=channel.presenceState();
+const ids=new Set();
+
+Object.entries(state).forEach(([key,metas])=>{
+ids.add(String(key));
+
+(metas||[]).forEach(meta=>{
+if(meta.user_id)ids.add(String(meta.user_id));
+});
+});
+
+onlineUserIds=ids;
+
+if(currentUser){
+loadLeaderboard();
+}
+});
+
+/* Keep the existing live profile and challenge updates */
+channel.on('postgres_changes',{event:'*',schema:'public',table:'profiles'},()=>{
 refreshProfile();
 loadLeaderboard();
 })
@@ -764,8 +837,24 @@ loadLeaderboard();
 if($('tab-challenges').classList.contains('hidden')===false){
 loadChallenges();
 }
-})
-.subscribe();
+});
+
+/* Mark this player online after connecting */
+channel.subscribe(async status=>{
+if(status==='SUBSCRIBED'){
+const {error}=await channel.track({
+user_id:currentUser.id,
+username:profile?.username||'Player',
+online_at:new Date().toISOString()
+});
+
+if(error){
+console.error('Could not set online status:',error);
+}
+}else if(status==='CHANNEL_ERROR'||status==='TIMED_OUT'){
+console.error('Live connection issue:',status);
+}
+});
 }
 
 function esc(value){
