@@ -125,8 +125,6 @@ input{width:100%;background:#080e19;border:1px solid var(--line);border-radius:1
 #rngAudioPanel{position:fixed;right:12px;bottom:12px;z-index:99999;background:#111827;border:1px solid #43516a;border-radius:14px;padding:9px;display:flex;align-items:center;gap:8px;box-shadow:0 5px 25px #0009;color:white;font-size:12px}
 #rngAudioPanel button{border:1px solid #52658a;border-radius:10px;padding:8px 10px;background:#253d5a;color:white;font-weight:800}
 #rngVolume{width:75px;padding:0;accent-color:#65e5ff}
-
-/* MINIMIZED AUTO ROLL PANEL */
 #miniRollPanel{position:fixed;right:12px;bottom:75px;z-index:999998;display:none;align-items:center;gap:8px;padding:10px;background:#111827;border:1px solid #57e6a2;border-radius:14px;box-shadow:0 5px 25px #000b}
 #miniRollPanel.visible{display:flex}
 #miniRollPanel strong{font-size:11px;color:#57e6a2}
@@ -150,7 +148,6 @@ input{width:100%;background:#080e19;border:1px solid var(--line);border-radius:1
 }
 @keyframes noticeIn{from{opacity:0;transform:translate(-50%,-20px)}to{opacity:1;transform:translate(-50%,0)}}
 @keyframes pop{0%{transform:scale(.88);opacity:0}70%{transform:scale(1.025)}100%{transform:scale(1);opacity:1}}
-/* RARITY CUTSCENES */
 #cutsceneOverlay{position:fixed;inset:0;z-index:999999;display:none;align-items:center;justify-content:center;overflow:hidden;background:#050711;--scene-color:#B8C0CC}
 #cutsceneOverlay.active{display:flex;animation:sceneFade .35s ease}
 #cutsceneOverlay .scene-bg{position:absolute;inset:0;background:radial-gradient(circle,color-mix(in srgb,var(--scene-color) 22%,transparent),transparent 65%);opacity:.45;animation:bgPulse 1.2s infinite alternate}
@@ -267,7 +264,6 @@ setTimeout(()=>{const notice=document.getElementById('updateNotice');if(notice)n
 <div class="bottomnote">FRIENDS RNG · ROLL BIG · STAY LUCKY</div>
 </div>
 
-<!-- FLOATING AUTO ROLL PANEL -->
 <div id="miniRollPanel">
 <strong>✦ AUTO ROLL RUNNING</strong>
 <button id="reopenRollBtn" type="button">OPEN</button>
@@ -537,19 +533,41 @@ await refreshProfile();$('potionStatus').textContent='✨ DOUBLE LUCK ACTIVATED 
 finally{updatePotionDisplay();}
 });
 
-/* CHALLENGES */
+/* CHALLENGES - UPDATED TO KEEP CARDS VISIBLE WHILE REFRESHING */
+let challengeLoadVersion=0;
 async function loadChallenges(){
 if(!currentUser)return;
-$('challengeList').innerHTML='<div class="empty">Updating challenge progress…</div>';$('challengeMessage').textContent='';
+
+const thisLoad=++challengeLoadVersion;
+$('challengeMessage').textContent='';
+
 const {error:refreshError}=await db.rpc('refresh_challenge_progress');
-if(refreshError){$('challengeList').innerHTML='<div class="empty">Could not update progress: '+esc(refreshError.message)+'</div>';return;}
+if(refreshError){
+if(thisLoad===challengeLoadVersion)$('challengeMessage').textContent='Could not update progress: '+refreshError.message;
+return;
+}
+
 const {data:challenges,error}=await db.from('challenges').select('*').eq('active',true).order('id');
-if(error){$('challengeList').innerHTML='<div class="empty">Could not load challenges: '+esc(error.message)+'</div>';return;}
+if(error){
+if(thisLoad===challengeLoadVersion)$('challengeMessage').textContent='Could not load challenges: '+error.message;
+return;
+}
+
 const {data:progress,error:progressError}=await db.from('player_challenges').select('*').eq('user_id',currentUser.id);
-if(progressError){$('challengeList').innerHTML='<div class="empty">Could not load your progress: '+esc(progressError.message)+'</div>';return;}
+if(progressError){
+if(thisLoad===challengeLoadVersion)$('challengeMessage').textContent='Could not load your progress: '+progressError.message;
+return;
+}
+
+if(thisLoad!==challengeLoadVersion)return;
+
 const byId=Object.fromEntries((progress||[]).map(p=>[p.challenge_id,p]));
-if(!challenges||!challenges.length){$('challengeList').innerHTML='<div class="empty">No active challenges yet.</div>';return;}
-$('challengeList').innerHTML=challenges.map(c=>{
+if(!challenges||!challenges.length){
+$('challengeList').innerHTML='<div class="empty">No active challenges yet.</div>';
+return;
+}
+
+const newHTML=challenges.map(c=>{
 const p=byId[c.id]||{progress:0,claimed:false};
 const current=Math.min(Number(p.progress||0),Number(c.goal_amount)),goal=Number(c.goal_amount)||1;
 const percent=Math.min(100,Math.round(current/goal*100)),complete=current>=goal,claimed=p.claimed===true;
@@ -564,8 +582,11 @@ return `<article class="challenge-card">
 ${complete&&!claimed?`<button class="claim-btn" data-claim="${c.id}">CLAIM REWARD</button>`:''}
 </article>`;
 }).join('');
+
+$('challengeList').innerHTML=newHTML;
 document.querySelectorAll('[data-claim]').forEach(button=>button.addEventListener('click',()=>claimChallenge(button.dataset.claim,button)));
 }
+
 async function claimChallenge(challengeId,button){
 if(!currentUser)return;
 button.disabled=true;button.textContent='CLAIMING…';$('challengeMessage').textContent='';
@@ -654,7 +675,6 @@ if(!autoRunning)return;
 rollMinimized=true;
 $('miniRollPanel').classList.add('visible');
 $('minimizeRollBtn').classList.add('hidden');
-/* Finish any cutscene currently on screen immediately. */
 if(activeCutsceneFinish)activeCutsceneFinish();
 $('cutsceneOverlay').classList.remove('active','reveal');
 }
