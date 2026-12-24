@@ -71,11 +71,12 @@ input{width:100%;background:#080e19;border:1px solid var(--line);border-radius:1
 .online-dot{background:#35e879;box-shadow:0 0 8px #35e87999}
 .offline-dot{background:#687386;box-shadow:0 0 4px #68738655}
 .badge{font-size:10px;border:1px solid #43516a;border-radius:99px;padding:4px 7px;color:#c4d1e4;white-space:nowrap}
-.auto-controls{display:flex;gap:8px;margin-top:10px}
-.auto-controls button{flex:1;padding:12px;border-radius:12px;font-weight:900}
+.auto-controls{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.auto-controls button{flex:1;min-width:100px;padding:12px;border-radius:12px;font-weight:900}
 .auto-start{background:linear-gradient(100deg,#57e6a2,#65e5ff);color:#07101b}
 .auto-stop{background:#512b3a;border:1px solid #a34e69;color:white}
 .auto-status{text-align:center;color:var(--green);font-size:12px;margin-top:8px}
+.minimize-roll-btn{background:#253d5a;border:1px solid #52658a;color:white}
 .bottomnote{text-align:center;color:#65738a;font-size:9px;margin:7px 0 0;letter-spacing:.15em;flex-shrink:0}
 .challenge-card{background:linear-gradient(145deg,#151f32,#101827);border:1px solid #30415c;border-radius:15px;padding:14px;margin-bottom:10px}
 .challenge-top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
@@ -95,60 +96,17 @@ input{width:100%;background:#080e19;border:1px solid var(--line);border-radius:1
 .claim-btn:disabled{opacity:.5;cursor:not-allowed}
 .challenge-message{font-size:12px;color:var(--gold);margin-top:8px}
 .potion-stat strong{color:#b69aff}
-
-/* INVENTORY REDESIGN */
-.inventory-summary{
-display:flex;align-items:center;justify-content:space-between;gap:8px;
-margin:8px 0 12px;padding:11px 13px;
-background:#111a2a;border:1px solid #263750;border-radius:13px;
-}
+.inventory-summary{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:8px 0 12px;padding:11px 13px;background:#111a2a;border:1px solid #263750;border-radius:13px}
 .inventory-summary strong{font-size:15px}
-.inventory-grid{
-display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;
-}
-.inventory-item{
---rarity-color:#B8C0CC;
-position:relative;min-width:0;overflow:hidden;
-padding:13px;border-radius:14px;
-background:linear-gradient(145deg,#172033,#0e1522);
-border:1px solid color-mix(in srgb,var(--rarity-color) 55%,#263248);
-box-shadow:inset 0 0 18px color-mix(in srgb,var(--rarity-color) 7%,transparent);
-}
-.inventory-item:before{
-content:"";position:absolute;left:0;top:0;bottom:0;width:3px;
-background:var(--rarity-color);
-}
-.inventory-item-top{
-display:flex;align-items:center;justify-content:space-between;gap:7px;
-margin-bottom:12px;
-}
-.rarity-label{
-display:inline-flex;align-items:center;gap:5px;
-padding:4px 8px;border-radius:7px;
-background:color-mix(in srgb,var(--rarity-color) 14%,#101827);
-border:1px solid color-mix(in srgb,var(--rarity-color) 55%,transparent);
-color:var(--rarity-color);
-font-size:9px;font-weight:950;letter-spacing:.09em;text-transform:uppercase;
-}
-.rarity-dot{
-width:6px;height:6px;border-radius:50%;
-background:var(--rarity-color);
-box-shadow:0 0 7px var(--rarity-color);
-}
-.inventory-quantity{
-font-size:10px;color:#cbd8ed;background:#202c42;
-border:1px solid #354763;border-radius:7px;padding:4px 7px;
-white-space:nowrap;
-}
-.inventory-item-name{
-font-size:14px;font-weight:900;line-height:1.3;
-overflow-wrap:anywhere;min-height:36px;
-}
-.inventory-item-bottom{
-display:flex;align-items:center;justify-content:space-between;
-margin-top:9px;padding-top:8px;border-top:1px solid #29364b;
-font-size:10px;color:var(--muted);
-}
+.inventory-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.inventory-item{--rarity-color:#B8C0CC;position:relative;min-width:0;overflow:hidden;padding:13px;border-radius:14px;background:linear-gradient(145deg,#172033,#0e1522);border:1px solid color-mix(in srgb,var(--rarity-color) 55%,#263248);box-shadow:inset 0 0 18px color-mix(in srgb,var(--rarity-color) 7%,transparent)}
+.inventory-item:before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--rarity-color)}
+.inventory-item-top{display:flex;align-items:center;justify-content:space-between;gap:7px;margin-bottom:12px}
+.rarity-label{display:inline-flex;align-items:center;gap:5px;padding:4px 8px;border-radius:7px;background:color-mix(in srgb,var(--rarity-color) 14%,#101827);border:1px solid color-mix(in srgb,var(--rarity-color) 55%,transparent);color:var(--rarity-color);font-size:9px;font-weight:950;letter-spacing:.09em;text-transform:uppercase}
+.rarity-dot{width:6px;height:6px;border-radius:50%;background:var(--rarity-color);box-shadow:0 0 7px var(--rarity-color)}
+.inventory-quantity{font-size:10px;color:#cbd8ed;background:#202c42;border:1px solid #354763;border-radius:7px;padding:4px 7px;white-space:nowrap}
+.inventory-item-name{font-size:14px;font-weight:900;line-height:1.3;overflow-wrap:anywhere;min-height:36px}
+.inventory-item-bottom{display:flex;align-items:center;justify-content:space-between;margin-top:9px;padding-top:8px;border-top:1px solid #29364b;font-size:10px;color:var(--muted)}
 .inventory-item.common{--rarity-color:#B8C0CC}
 .inventory-item.uncommon{--rarity-color:#55C96B}
 .inventory-item.rare{--rarity-color:#3995FF}
@@ -158,9 +116,7 @@ font-size:10px;color:var(--muted);
 .inventory-item.secret{--rarity-color:#F044A5}
 .inventory-item.divine{--rarity-color:#35DDE0}
 .inventory-item.origin{--rarity-color:#FFFFFF}
-.inventory-item.secret,.inventory-item.divine,.inventory-item.origin{
-box-shadow:inset 0 0 22px color-mix(in srgb,var(--rarity-color) 11%,transparent),0 0 9px color-mix(in srgb,var(--rarity-color) 8%,transparent);
-}
+.inventory-item.secret,.inventory-item.divine,.inventory-item.origin{box-shadow:inset 0 0 22px color-mix(in srgb,var(--rarity-color) 11%,transparent),0 0 9px color-mix(in srgb,var(--rarity-color) 8%,transparent)}
 #updateNotice{position:fixed;top:20px;left:50%;transform:translateX(-50%);z-index:999999;width:90%;max-width:420px;padding:16px;background:linear-gradient(135deg,#263bff,#713cff);color:white;text-align:center;font-weight:bold;font-size:16px;border-radius:14px;box-shadow:0 8px 30px #0008;animation:noticeIn .35s ease}
 #potionBox{margin-top:12px;padding:13px;border:1px solid #594b85;border-radius:14px;background:linear-gradient(120deg,#211b40,#182c45)}
 #usePotionBtn{width:100%;margin-top:8px;padding:12px;border-radius:10px;background:linear-gradient(100deg,#9b7cff,#65e5ff);color:#08101b;font-weight:900}
@@ -169,93 +125,50 @@ box-shadow:inset 0 0 22px color-mix(in srgb,var(--rarity-color) 11%,transparent)
 #rngAudioPanel{position:fixed;right:12px;bottom:12px;z-index:99999;background:#111827;border:1px solid #43516a;border-radius:14px;padding:9px;display:flex;align-items:center;gap:8px;box-shadow:0 5px 25px #0009;color:white;font-size:12px}
 #rngAudioPanel button{border:1px solid #52658a;border-radius:10px;padding:8px 10px;background:#253d5a;color:white;font-weight:800}
 #rngVolume{width:75px;padding:0;accent-color:#65e5ff}
-@keyframes noticeIn{from{opacity:0;transform:translate(-50%,-20px)}to{opacity:1;transform:translate(-50%,0)}}
-@keyframes pop{0%{transform:scale(.88);opacity:0}70%{transform:scale(1.025)}100%{transform:scale(1);opacity:1}}
+
+/* MINIMIZED AUTO ROLL PANEL */
+#miniRollPanel{position:fixed;right:12px;bottom:75px;z-index:999998;display:none;align-items:center;gap:8px;padding:10px;background:#111827;border:1px solid #57e6a2;border-radius:14px;box-shadow:0 5px 25px #000b}
+#miniRollPanel.visible{display:flex}
+#miniRollPanel strong{font-size:11px;color:#57e6a2}
+#miniRollPanel button{padding:9px 11px;border-radius:9px;font-weight:900;background:#253d5a;color:white}
+#miniRollPanel .mini-stop{background:#512b3a}
 @media(max-width:650px){
 .wrap{padding:10px 11px}.auth{padding:21px}.stats{gap:6px}
 .stat{padding:9px 7px}.stat strong{font-size:16px}
 .stat small{font-size:9px}
 .hero{padding:13px 15px}.hero h1{font-size:26px}
 .tab{padding:8px 10px;font-size:12px}.grid{grid-template-columns:1fr}
-.challenge-card{padding:12px}
-.inventory-grid{gap:8px}
-.inventory-item{padding:11px}
-.inventory-item-name{font-size:13px}
+.challenge-card{padding:12px}.inventory-grid{gap:8px}
+.inventory-item{padding:11px}.inventory-item-name{font-size:13px}
 }
 @media(max-width:420px){
 #rngAudioPanel{right:7px;bottom:7px;padding:7px;gap:6px}
 #rngVolume{width:55px}
+#miniRollPanel{right:7px;bottom:65px;gap:5px;padding:7px}
+#miniRollPanel button{padding:8px}
+#miniRollPanel strong{font-size:10px}
 }
+@keyframes noticeIn{from{opacity:0;transform:translate(-50%,-20px)}to{opacity:1;transform:translate(-50%,0)}}
+@keyframes pop{0%{transform:scale(.88);opacity:0}70%{transform:scale(1.025)}100%{transform:scale(1);opacity:1}}
 /* RARITY CUTSCENES */
-#cutsceneOverlay{
-position:fixed;inset:0;z-index:999999;
-display:none;align-items:center;justify-content:center;
-overflow:hidden;background:#050711;
---scene-color:#B8C0CC;
-}
+#cutsceneOverlay{position:fixed;inset:0;z-index:999999;display:none;align-items:center;justify-content:center;overflow:hidden;background:#050711;--scene-color:#B8C0CC}
 #cutsceneOverlay.active{display:flex;animation:sceneFade .35s ease}
-#cutsceneOverlay .scene-bg{
-position:absolute;inset:0;
-background:radial-gradient(circle,color-mix(in srgb,var(--scene-color) 22%,transparent),transparent 65%);
-opacity:.45;animation:bgPulse 1.2s infinite alternate;
-}
-#cutsceneOverlay .scene-ring{
-position:absolute;width:160px;height:160px;border:3px solid var(--scene-color);
-border-radius:50%;box-shadow:0 0 35px var(--scene-color);
-animation:ringExpand 1.6s ease-out infinite;
-}
+#cutsceneOverlay .scene-bg{position:absolute;inset:0;background:radial-gradient(circle,color-mix(in srgb,var(--scene-color) 22%,transparent),transparent 65%);opacity:.45;animation:bgPulse 1.2s infinite alternate}
+#cutsceneOverlay .scene-ring{position:absolute;width:160px;height:160px;border:3px solid var(--scene-color);border-radius:50%;box-shadow:0 0 35px var(--scene-color);animation:ringExpand 1.6s ease-out infinite}
 #cutsceneOverlay .scene-ring.r2{animation-delay:.5s}
 #cutsceneOverlay .scene-ring.r3{animation-delay:1s}
-#cutsceneOverlay .scene-flash{
-position:absolute;inset:0;background:var(--scene-color);
-opacity:0;pointer-events:none;
-}
+#cutsceneOverlay .scene-flash{position:absolute;inset:0;background:var(--scene-color);opacity:0;pointer-events:none}
 #cutsceneOverlay.reveal .scene-flash{animation:sceneFlash .65s ease}
-#cutsceneOverlay .scene-content{
-position:relative;text-align:center;padding:25px;
-z-index:2;animation:scenePop .65s ease;
-}
-#cutsceneOverlay .scene-icon{
-font-size:clamp(65px,18vw,110px);
-filter:drop-shadow(0 0 25px var(--scene-color));
-animation:iconFloat 1s ease-in-out infinite alternate;
-}
-#cutsceneOverlay .scene-rarity{
-font-size:clamp(20px,6vw,34px);
-font-weight:1000;letter-spacing:.2em;
-color:var(--scene-color);
-text-shadow:0 0 25px var(--scene-color);
-margin-top:12px;
-}
-#cutsceneOverlay .scene-item{
-font-size:clamp(23px,7vw,40px);
-font-weight:1000;color:white;margin-top:15px;
-text-shadow:0 0 20px var(--scene-color);
-overflow-wrap:anywhere;
-}
-#cutsceneOverlay .scene-subtitle{
-font-size:11px;letter-spacing:.25em;color:#cbd5e1;margin-top:12px;
-}
-#cutsceneOverlay .scene-skip{
-position:absolute;bottom:35px;right:20px;z-index:5;
-padding:12px 20px;border-radius:12px;
-background:#ffffff20;border:1px solid #ffffff66;
-font-weight:900;color:white;
-}
-#cutsceneOverlay.origin .scene-ring{
-width:220px;height:220px;border-width:5px;
-box-shadow:0 0 80px white,0 0 140px var(--scene-color);
-}
-#cutsceneOverlay.origin .scene-icon{
-animation:originIcon .7s ease-in-out infinite alternate;
-}
-#cutsceneOverlay.origin .scene-content{
-animation:originPop 1.2s ease;
-}
-#cutsceneOverlay.mythic,#cutsceneOverlay.secret,
-#cutsceneOverlay.divine,#cutsceneOverlay.origin{
-animation:sceneShake .4s ease-in-out 2;
-}
+#cutsceneOverlay .scene-content{position:relative;text-align:center;padding:25px;z-index:2;animation:scenePop .65s ease}
+#cutsceneOverlay .scene-icon{font-size:clamp(65px,18vw,110px);filter:drop-shadow(0 0 25px var(--scene-color));animation:iconFloat 1s ease-in-out infinite alternate}
+#cutsceneOverlay .scene-rarity{font-size:clamp(20px,6vw,34px);font-weight:1000;letter-spacing:.2em;color:var(--scene-color);text-shadow:0 0 25px var(--scene-color);margin-top:12px}
+#cutsceneOverlay .scene-item{font-size:clamp(23px,7vw,40px);font-weight:1000;color:white;margin-top:15px;text-shadow:0 0 20px var(--scene-color);overflow-wrap:anywhere}
+#cutsceneOverlay .scene-subtitle{font-size:11px;letter-spacing:.25em;color:#cbd5e1;margin-top:12px}
+#cutsceneOverlay .scene-skip{position:absolute;bottom:35px;right:20px;z-index:5;padding:12px 20px;border-radius:12px;background:#ffffff20;border:1px solid #ffffff66;font-weight:900;color:white}
+#cutsceneOverlay.origin .scene-ring{width:220px;height:220px;border-width:5px;box-shadow:0 0 80px white,0 0 140px var(--scene-color)}
+#cutsceneOverlay.origin .scene-icon{animation:originIcon .7s ease-in-out infinite alternate}
+#cutsceneOverlay.origin .scene-content{animation:originPop 1.2s ease}
+#cutsceneOverlay.mythic,#cutsceneOverlay.secret,#cutsceneOverlay.divine,#cutsceneOverlay.origin{animation:sceneShake .4s ease-in-out 2}
 @keyframes sceneFade{from{opacity:0}to{opacity:1}}
 @keyframes bgPulse{from{transform:scale(.8);opacity:.25}to{transform:scale(1.5);opacity:.7}}
 @keyframes ringExpand{from{transform:scale(.3);opacity:1}to{transform:scale(4);opacity:0}}
@@ -273,33 +186,21 @@ animation:sceneShake .4s ease-in-out 2;
 🎉 FRIENDS RNG UPDATE! 🎉<br><br>
 There's a new update! Please close and reopen the app to get the latest version.
 </div>
-
 <script>
-setTimeout(()=>{
-const notice=document.getElementById('updateNotice');
-if(notice)notice.remove();
-},10000);
+setTimeout(()=>{const notice=document.getElementById('updateNotice');if(notice)notice.remove();},10000);
 </script>
 
 <div id="authScreen" class="wrap">
 <div class="auth">
-<div class="brand">
-<div class="logo">✦</div>
-<div>FRIENDS RNG<div class="muted" style="font-size:10px">THE FRIEND GROUP GAME</div></div>
-</div>
+<div class="brand"><div class="logo">✦</div><div>FRIENDS RNG<div class="muted" style="font-size:10px">THE FRIEND GROUP GAME</div></div></div>
 <h1 id="authTitle">Your next rare roll awaits.</h1>
 <p id="authSubtitle">Sign in to build your collection and compete with your friends.</p>
 <form id="authForm">
-<label>Username</label>
-<input id="username" autocomplete="username" minlength="3" maxlength="18" required placeholder="Your username">
-<label>Password</label>
-<input id="password" type="password" autocomplete="current-password" minlength="8" required placeholder="At least 8 characters">
+<label>Username</label><input id="username" autocomplete="username" minlength="3" maxlength="18" required placeholder="Your username">
+<label>Password</label><input id="password" type="password" autocomplete="current-password" minlength="8" required placeholder="At least 8 characters">
 <button class="primary" id="authSubmit">Log in</button>
 </form>
-<div style="text-align:center;margin-top:12px">
-<span id="switchText" class="muted">New around here?</span>
-<button class="linkbtn" id="switchMode" type="button">Create account</button>
-</div>
+<div style="text-align:center;margin-top:12px"><span id="switchText" class="muted">New around here?</span><button class="linkbtn" id="switchMode" type="button">Create account</button></div>
 <div class="msg" id="authMsg"></div>
 <p style="font-size:11px">Use a unique password you don't use elsewhere.</p>
 </div>
@@ -307,29 +208,16 @@ if(notice)notice.remove();
 
 <div id="gameScreen" class="wrap hidden">
 <header class="top">
-<div class="brand">
-<div class="logo">✦</div>
-<div>FRIENDS RNG<div class="muted" style="font-size:9px">ROLL BIG · STAY LUCKY</div></div>
-</div>
-<div>
-<span class="userpill" id="userPill">Player</span>
-<button class="linkbtn" id="logoutBtn">Log out</button>
-</div>
+<div class="brand"><div class="logo">✦</div><div>FRIENDS RNG<div class="muted" style="font-size:9px">ROLL BIG · STAY LUCKY</div></div></div>
+<div><span class="userpill" id="userPill">Player</span><button class="linkbtn" id="logoutBtn">Log out</button></div>
 </header>
-
-<section class="hero">
-<div class="eyebrow">THE FRIEND GROUP LEADERBOARD</div>
-<h1>Chase the impossible.</h1>
-<div class="muted">Every roll counts. Every rare find makes history.</div>
-</section>
-
+<section class="hero"><div class="eyebrow">THE FRIEND GROUP LEADERBOARD</div><h1>Chase the impossible.</h1><div class="muted">Every roll counts. Every rare find makes history.</div></section>
 <div class="stats">
 <div class="stat"><small>YOUR COINS</small><strong id="coins">500</strong></div>
 <div class="stat"><small>TOTAL ROLLS</small><strong id="totalRolls">0</strong></div>
 <div class="stat"><small>BEST FIND</small><strong id="bestFind">—</strong></div>
 <div class="stat potion-stat"><small>LUCK POTIONS 🧪</small><strong id="luckPotions">0</strong></div>
 </div>
-
 <nav class="tabs">
 <button class="tab active" data-tab="home">✦ Home</button>
 <button class="tab" data-tab="inventory">▣ Inventory</button>
@@ -337,16 +225,11 @@ if(notice)notice.remove();
 <button class="tab" data-tab="leaderboard">♛ Leaderboard</button>
 <button class="tab" data-tab="challenges">⚑ Challenges</button>
 </nav>
-
 <main>
 <section id="tab-home">
-<div class="sectionhead">
-<h2>Ready to roll?</h2>
-<span class="badge" id="multiBadge">1× roll</span>
-</div>
+<div class="sectionhead"><h2>Ready to roll?</h2><span class="badge" id="multiBadge">1× roll</span></div>
 <button class="bigroll" id="rollBtn" disabled>✦ ROLL ✦</button>
 <div class="rollnote" id="rollNote">Checking available items…</div>
-
 <div id="potionBox">
 <div style="font-weight:900;color:#c9baff">🧪 LUCK POTION</div>
 <div id="potionCount" style="font-size:13px;margin-top:4px">Available potions: 0</div>
@@ -354,47 +237,28 @@ if(notice)notice.remove();
 <button id="usePotionBtn" type="button" disabled>🧪 USE LUCK POTION</button>
 <div id="potionStatus"></div>
 </div>
-
 <div id="autoControls" class="auto-controls hidden">
 <button class="auto-start" id="autoStartBtn">▶ START AUTO ROLL</button>
 <button class="auto-stop" id="autoStopBtn">■ STOP</button>
+<button class="minimize-roll-btn hidden" id="minimizeRollBtn" type="button">↓ MINIMIZE</button>
 </div>
 <div id="autoStatus" class="auto-status"></div>
 <div id="rollResult"></div>
 <div class="sectionhead"><h2>Latest discoveries</h2></div>
 <div class="card" id="recentRolls"><div class="empty">No rolls yet.</div></div>
 </section>
-
 <section id="tab-inventory" class="hidden">
-<div class="sectionhead">
-<h2>Your inventory</h2>
-<span class="badge" id="inventoryCount">0 unique</span>
-</div>
-<div class="inventory-summary">
-<div><div class="muted" style="font-size:10px">YOUR COLLECTION</div><strong id="inventoryTotal">0 items</strong></div>
-<span class="badge">✦ 9 RARITIES</span>
-</div>
+<div class="sectionhead"><h2>Your inventory</h2><span class="badge" id="inventoryCount">0 unique</span></div>
+<div class="inventory-summary"><div><div class="muted" style="font-size:10px">YOUR COLLECTION</div><strong id="inventoryTotal">0 items</strong></div><span class="badge">✦ 9 RARITIES</span></div>
 <div id="inventoryList"><div class="empty">Your inventory is empty.</div></div>
 </section>
-
-<section id="tab-upgrades" class="hidden">
-<div class="sectionhead"><h2>Upgrade station</h2></div>
-<div class="grid" id="upgradeGrid"></div>
-</section>
-
+<section id="tab-upgrades" class="hidden"><div class="sectionhead"><h2>Upgrade station</h2></div><div class="grid" id="upgradeGrid"></div></section>
 <section id="tab-leaderboard" class="hidden">
-<div class="sectionhead">
-<h2>Friend leaderboard</h2>
-<span class="badge"><span class="online-dot"></span>Online <span class="offline-dot" style="margin-left:8px"></span>Offline</span>
-</div>
+<div class="sectionhead"><h2>Friend leaderboard</h2><span class="badge"><span class="online-dot"></span>Online <span class="offline-dot" style="margin-left:8px"></span>Offline</span></div>
 <div class="card" id="leaderboard"><div class="empty">Loading leaderboard…</div></div>
 </section>
-
 <section id="tab-challenges" class="hidden">
-<div class="sectionhead">
-<h2>Challenges</h2>
-<button class="badge" id="refreshChallengesBtn" style="background:#202c42">↻ Refresh</button>
-</div>
+<div class="sectionhead"><h2>Challenges</h2><button class="badge" id="refreshChallengesBtn" style="background:#202c42">↻ Refresh</button></div>
 <p class="muted" style="font-size:12px;margin:0 0 12px">Complete challenges to earn coins and Luck Potions!</p>
 <div id="challengeMessage" class="challenge-message"></div>
 <div id="challengeList"><div class="empty">Loading challenges…</div></div>
@@ -403,50 +267,43 @@ if(notice)notice.remove();
 <div class="bottomnote">FRIENDS RNG · ROLL BIG · STAY LUCKY</div>
 </div>
 
-<div id="cutsceneOverlay">
-  <div class="scene-bg"></div>
-  <div class="scene-ring"></div>
-  <div class="scene-ring r2"></div>
-  <div class="scene-ring r3"></div>
-  <div class="scene-flash"></div>
-  <div class="scene-content">
-    <div class="scene-icon" id="sceneIcon">✦</div>
-    <div class="scene-rarity" id="sceneRarity">COMMON</div>
-    <div class="scene-item" id="sceneItem">???</div>
-    <div class="scene-subtitle">YOU DISCOVERED</div>
-  </div>
-  <button class="scene-skip" id="sceneSkip">SKIP</button>
+<!-- FLOATING AUTO ROLL PANEL -->
+<div id="miniRollPanel">
+<strong>✦ AUTO ROLL RUNNING</strong>
+<button id="reopenRollBtn" type="button">OPEN</button>
+<button id="miniStopBtn" class="mini-stop" type="button">STOP</button>
 </div>
+
+<div id="cutsceneOverlay">
+<div class="scene-bg"></div><div class="scene-ring"></div><div class="scene-ring r2"></div><div class="scene-ring r3"></div><div class="scene-flash"></div>
+<div class="scene-content">
+<div class="scene-icon" id="sceneIcon">✦</div>
+<div class="scene-rarity" id="sceneRarity">COMMON</div>
+<div class="scene-item" id="sceneItem">???</div>
+<div class="scene-subtitle">YOU DISCOVERED</div>
+</div>
+<button class="scene-skip" id="sceneSkip">SKIP</button>
+</div>
+
 <div id="rngAudioPanel">
 <button id="musicToggle" type="button">♫ Music: OFF</button>
-<label style="margin:0;display:flex;align-items:center;gap:5px">
-Volume
-<input id="rngVolume" type="range" min="0" max="100" value="25">
-</label>
+<label style="margin:0;display:flex;align-items:center;gap:5px">Volume<input id="rngVolume" type="range" min="0" max="100" value="25"></label>
 </div>
 
 <script>
 const SUPABASE_URL='https://nwgvhhvjjyuznqbuznie.supabase.co';
 const SUPABASE_PUBLISHABLE_KEY='sb_publishable_991VpZQfrOrzBg4SsLRoJw_rnoQjIAQ';
-
 const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY,{
 auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,storage:window.localStorage}
 });
 
-let signUpMode=false;
-let currentUser=null;
-let profile=null;
-let realtimeChannel=null;
-let rolling=false;
-let autoRunning=false;
+let signUpMode=false,currentUser=null,profile=null,realtimeChannel=null;
+let rolling=false,autoRunning=false,rollMinimized=false;
 let onlineUserIds=new Set();
-
 const $=id=>document.getElementById(id);
 const fmt=n=>Number(n||0).toLocaleString();
-
 function sayAuth(message){$('authMsg').textContent=message||'';}
 
-/* RARITY COLORS */
 const rarityInfo={
 common:{label:'Common',className:'common',color:'#B8C0CC',rank:1},
 uncommon:{label:'Uncommon',className:'uncommon',color:'#55C96B',rank:2},
@@ -458,24 +315,13 @@ secret:{label:'Secret',className:'secret',color:'#F044A5',rank:7},
 divine:{label:'Divine',className:'divine',color:'#35DDE0',rank:8},
 origin:{label:'Origin',className:'origin',color:'#FFFFFF',rank:9}
 };
-
 function getRarity(rarity){
 const key=String(rarity||'common').trim().toLowerCase();
-return rarityInfo[key]||{
-label:String(rarity||'Unknown'),
-className:'common',
-color:'#B8C0CC',
-rank:0
-};
+return rarityInfo[key]||{label:String(rarity||'Unknown'),className:'common',color:'#B8C0CC',rank:0};
 }
 
-/* AUDIO SYSTEM */
-let audioContext=null;
-let musicPlaying=false;
-let musicTimer=null;
-let musicStep=0;
-let masterVolume=0.25;
-
+/* AUDIO */
+let audioContext=null,musicPlaying=false,musicTimer=null,musicStep=0,masterVolume=.25;
 function getAudio(){
 const AudioContextClass=window.AudioContext||window.webkitAudioContext;
 if(!AudioContextClass)return null;
@@ -483,92 +329,53 @@ if(!audioContext)audioContext=new AudioContextClass();
 if(audioContext.state==='suspended')audioContext.resume();
 return audioContext;
 }
-
 function playTone(freq,duration,volume,type='sine'){
-const ctx=getAudio();
-if(!ctx)return;
-const osc=ctx.createOscillator();
-const gain=ctx.createGain();
-osc.type=type;
-osc.frequency.value=freq;
+const ctx=getAudio();if(!ctx)return;
+const osc=ctx.createOscillator(),gain=ctx.createGain();
+osc.type=type;osc.frequency.value=freq;
 gain.gain.setValueAtTime(0,ctx.currentTime);
-gain.gain.linearRampToValueAtTime(volume,ctx.currentTime+0.025);
-gain.gain.exponentialRampToValueAtTime(0.001,ctx.currentTime+duration);
-osc.connect(gain);
-gain.connect(ctx.destination);
-osc.start();
-osc.stop(ctx.currentTime+duration+0.05);
+gain.gain.linearRampToValueAtTime(volume,ctx.currentTime+.025);
+gain.gain.exponentialRampToValueAtTime(.001,ctx.currentTime+duration);
+osc.connect(gain);gain.connect(ctx.destination);osc.start();osc.stop(ctx.currentTime+duration+.05);
 }
-
-function clickSound(){playTone(620,0.075,0.035,'sine');}
-
+function clickSound(){playTone(620,.075,.035,'sine');}
 function rollSound(){
-playTone(330,0.15,0.055);
-setTimeout(()=>playTone(440,0.15,0.05),100);
-setTimeout(()=>playTone(660,0.22,0.06),200);
+playTone(330,.15,.055);
+setTimeout(()=>playTone(440,.15,.05),100);
+setTimeout(()=>playTone(660,.22,.06),200);
 }
-
 function startMusic(){
-const ctx=getAudio();
-if(!ctx||musicPlaying)return;
-musicPlaying=true;
-$('musicToggle').textContent='♫ Music: ON';
+const ctx=getAudio();if(!ctx||musicPlaying)return;
+musicPlaying=true;$('musicToggle').textContent='♫ Music: ON';
 const notes=[261.63,329.63,392,329.63,293.66,349.23,440,349.23];
-
 function playMusicNote(){
 if(!musicPlaying)return;
-const frequency=notes[musicStep%notes.length];
-musicStep++;
-const osc=ctx.createOscillator();
-const gain=ctx.createGain();
-osc.type='sine';
-osc.frequency.value=frequency;
+const frequency=notes[musicStep%notes.length];musicStep++;
+const osc=ctx.createOscillator(),gain=ctx.createGain();
+osc.type='sine';osc.frequency.value=frequency;
 gain.gain.setValueAtTime(0,ctx.currentTime);
-gain.gain.linearRampToValueAtTime(masterVolume*0.045,ctx.currentTime+0.8);
-gain.gain.exponentialRampToValueAtTime(0.001,ctx.currentTime+3.5);
-osc.connect(gain);
-gain.connect(ctx.destination);
-osc.start();
-osc.stop(ctx.currentTime+3.6);
-
-const bass=ctx.createOscillator();
-const bassGain=ctx.createGain();
-bass.type='sine';
-bass.frequency.value=frequency/2;
+gain.gain.linearRampToValueAtTime(masterVolume*.045,ctx.currentTime+.8);
+gain.gain.exponentialRampToValueAtTime(.001,ctx.currentTime+3.5);
+osc.connect(gain);gain.connect(ctx.destination);osc.start();osc.stop(ctx.currentTime+3.6);
+const bass=ctx.createOscillator(),bassGain=ctx.createGain();
+bass.type='sine';bass.frequency.value=frequency/2;
 bassGain.gain.setValueAtTime(0,ctx.currentTime);
-bassGain.gain.linearRampToValueAtTime(masterVolume*0.025,ctx.currentTime+1);
-bassGain.gain.exponentialRampToValueAtTime(0.001,ctx.currentTime+3.5);
-bass.connect(bassGain);
-bassGain.connect(ctx.destination);
-bass.start();
-bass.stop(ctx.currentTime+3.6);
+bassGain.gain.linearRampToValueAtTime(masterVolume*.025,ctx.currentTime+1);
+bassGain.gain.exponentialRampToValueAtTime(.001,ctx.currentTime+3.5);
+bass.connect(bassGain);bassGain.connect(ctx.destination);bass.start();bass.stop(ctx.currentTime+3.6);
 }
-playMusicNote();
-musicTimer=setInterval(playMusicNote,2800);
+playMusicNote();musicTimer=setInterval(playMusicNote,2800);
 }
-
 function stopMusic(){
-musicPlaying=false;
-if(musicTimer)clearInterval(musicTimer);
-musicTimer=null;
-$('musicToggle').textContent='♫ Music: OFF';
+musicPlaying=false;if(musicTimer)clearInterval(musicTimer);
+musicTimer=null;$('musicToggle').textContent='♫ Music: OFF';
 }
-
-$('musicToggle').addEventListener('click',()=>{
-if(musicPlaying)stopMusic();
-else startMusic();
-});
-
-$('rngVolume').addEventListener('input',e=>{
-masterVolume=Number(e.target.value)/100;
-});
-
+$('musicToggle').addEventListener('click',()=>musicPlaying?stopMusic():startMusic());
+$('rngVolume').addEventListener('input',e=>{masterVolume=Number(e.target.value)/100;});
 document.addEventListener('click',e=>{
-const button=e.target.closest('button');
-if(!button)return;
+const button=e.target.closest('button');if(!button)return;
 if(button.id==='musicToggle')return;
-if(button.id==='rollBtn')rollSound();
-else clickSound();
+if(button.id==='rollBtn')rollSound();else clickSound();
 });
 
 /* AUTH */
@@ -582,22 +389,12 @@ $('switchMode').textContent=signUpMode?'Log in':'Create account';
 $('password').setAttribute('autocomplete',signUpMode?'new-password':'current-password');
 sayAuth('');
 }
-
 $('switchMode').addEventListener('click',switchAuth);
-
 $('authForm').addEventListener('submit',async e=>{
-e.preventDefault();
-sayAuth('');
-const username=$('username').value.trim().toLowerCase();
-const password=$('password').value;
-if(!/^[a-z0-9_]{3,18}$/.test(username)){
-sayAuth('Use 3–18 characters: letters, numbers, or underscores.');
-return;
-}
-if(password.length<8){
-sayAuth('Password must be at least 8 characters.');
-return;
-}
+e.preventDefault();sayAuth('');
+const username=$('username').value.trim().toLowerCase(),password=$('password').value;
+if(!/^[a-z0-9_]{3,18}$/.test(username)){sayAuth('Use 3–18 characters: letters, numbers, or underscores.');return;}
+if(password.length<8){sayAuth('Password must be at least 8 characters.');return;}
 const email=username+'@friendsrng.local';
 $('authSubmit').disabled=true;
 try{
@@ -605,36 +402,22 @@ let result;
 if(signUpMode){
 result=await db.auth.signUp({email,password,options:{data:{username}}});
 if(result.error)throw result.error;
-if(!result.data.session){
-sayAuth('Account created. Turn off email confirmation in Supabase Auth settings, then log in.');
-return;
-}
+if(!result.data.session){sayAuth('Account created. Turn off email confirmation in Supabase Auth settings, then log in.');return;}
 }else{
 result=await db.auth.signInWithPassword({email,password});
 if(result.error)throw result.error;
 }
 await bootGame();
-}catch(err){
-sayAuth(err.message||'Something went wrong.');
-}finally{
-$('authSubmit').disabled=false;
-$('authSubmit').textContent=signUpMode?'Create account':'Log in';
-}
+}catch(err){sayAuth(err.message||'Something went wrong.');}
+finally{$('authSubmit').disabled=false;$('authSubmit').textContent=signUpMode?'Create account':'Log in';}
 });
 
 $('logoutBtn').addEventListener('click',async()=>{
-stopAutoRoll();
-stopMusic();
-if(realtimeChannel){
-await db.removeChannel(realtimeChannel);
-realtimeChannel=null;
-}
-onlineUserIds.clear();
-await db.auth.signOut();
-currentUser=null;
-profile=null;
-$('gameScreen').classList.add('hidden');
-$('authScreen').classList.remove('hidden');
+stopAutoRoll();stopMusic();
+if(realtimeChannel){await db.removeChannel(realtimeChannel);realtimeChannel=null;}
+onlineUserIds.clear();await db.auth.signOut();
+currentUser=null;profile=null;
+$('gameScreen').classList.add('hidden');$('authScreen').classList.remove('hidden');
 });
 
 function setTab(name){
@@ -648,40 +431,25 @@ if(name==='challenges')loadChallenges();
 }
 document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>setTab(b.dataset.tab)));
 
-/* GAME STARTUP */
+/* STARTUP */
 async function bootGame(){
 const {data:{user},error}=await db.auth.getUser();
 if(error||!user)throw error||new Error('Please log in again.');
 currentUser=user;
-$('authScreen').classList.add('hidden');
-$('gameScreen').classList.remove('hidden');
+$('authScreen').classList.add('hidden');$('gameScreen').classList.remove('hidden');
 const {data,error:pe}=await db.from('profiles').select('*').eq('id',user.id).single();
 if(pe)throw pe;
-profile=data;
-$('userPill').textContent=data.username;
-renderProfile();
-updatePotionDisplay();
-await Promise.all([
-loadInventory(),loadRecent(),loadLeaderboard(),
-loadChallenges(),loadRollAvailability(),loadBestFind()
-]);
+profile=data;$('userPill').textContent=data.username;renderProfile();updatePotionDisplay();
+await Promise.all([loadInventory(),loadRecent(),loadLeaderboard(),loadChallenges(),loadRollAvailability(),loadBestFind()]);
 subscribeLive();
 }
-
 async function loadRollAvailability(){
 if(rolling)return;
-$('rollBtn').disabled=true;
-$('rollNote').textContent='Checking available items…';
+$('rollBtn').disabled=true;$('rollNote').textContent='Checking available items…';
 const {count,error}=await db.from('items').select('id',{count:'exact',head:true}).eq('enabled',true);
-if(error){
-$('rollBtn').disabled=true;
-$('rollNote').textContent='Could not load items: '+error.message;
-return;
+if(error){$('rollBtn').disabled=true;$('rollNote').textContent='Could not load items: '+error.message;return;}
+$('rollBtn').disabled=!count;$('rollNote').textContent=count?count+' items ready. Good luck!':'No items available yet.';
 }
-$('rollBtn').disabled=!count;
-$('rollNote').textContent=count?count+' items ready. Good luck!':'No items available yet.';
-}
-
 function renderProfile(){
 if(!profile)return;
 $('coins').textContent=fmt(profile.coins);
@@ -691,134 +459,59 @@ $('multiBadge').textContent=(1+Number(profile.multi_level||0))+'× roll';
 const unlocked=profile.auto_roll_unlocked===true;
 $('autoControls').classList.toggle('hidden',!unlocked);
 if(!unlocked)$('autoStatus').textContent='';
-updatePotionDisplay();
-renderUpgrades();
+updatePotionDisplay();renderUpgrades();
 }
-
 async function refreshProfile(){
 const {data,error}=await db.from('profiles').select('*').eq('id',currentUser.id).single();
-if(!error&&data){
-profile=data;
-renderProfile();
+if(!error&&data){profile=data;renderProfile();}
 }
-}
-
 async function loadBestFind(){
 if(!currentUser)return;
-const {data,error}=await db.from('roll_history')
-.select('item_name,rarity,weight')
-.eq('user_id',currentUser.id)
-.order('weight',{ascending:true})
-.limit(1)
-.maybeSingle();
+const {data,error}=await db.from('roll_history').select('item_name,rarity,weight').eq('user_id',currentUser.id).order('weight',{ascending:true}).limit(1).maybeSingle();
 if(error){console.error('Best find error:',error);return;}
-$('bestFind').textContent=data?.item_name||'—';
-$('bestFind').title=data?data.rarity:'';
+$('bestFind').textContent=data?.item_name||'—';$('bestFind').title=data?data.rarity:'';
 }
 
 /* INVENTORY */
 async function loadInventory(){
 if(!currentUser)return;
-const {data,error}=await db.from('inventory')
-.select('item_name,rarity,quantity,created_at')
-.eq('user_id',currentUser.id)
-.order('created_at',{ascending:false});
-
-if(error){
-$('inventoryList').innerHTML='<div class="empty">Could not load inventory: '+esc(error.message)+'</div>';
-return;
-}
-
-const items=data||[];
-const totalQuantity=items.reduce((sum,item)=>sum+Number(item.quantity||0),0);
-
-$('inventoryCount').textContent=items.length+' unique';
-$('inventoryTotal').textContent=fmt(totalQuantity)+' total items';
-
-if(!items.length){
-$('inventoryList').innerHTML='<div class="empty">Your inventory is empty. Start rolling to collect items!</div>';
-return;
-}
-
-/* Sort highest rarity first */
-items.sort((a,b)=>{
-const rarityA=getRarity(a.rarity).rank;
-const rarityB=getRarity(b.rarity).rank;
-return rarityB-rarityA;
-});
-
-$('inventoryList').innerHTML=`
-<div class="inventory-grid">
-${items.map(item=>{
+const {data,error}=await db.from('inventory').select('item_name,rarity,quantity,created_at').eq('user_id',currentUser.id).order('created_at',{ascending:false});
+if(error){$('inventoryList').innerHTML='<div class="empty">Could not load inventory: '+esc(error.message)+'</div>';return;}
+const items=data||[],totalQuantity=items.reduce((sum,item)=>sum+Number(item.quantity||0),0);
+$('inventoryCount').textContent=items.length+' unique';$('inventoryTotal').textContent=fmt(totalQuantity)+' total items';
+if(!items.length){$('inventoryList').innerHTML='<div class="empty">Your inventory is empty. Start rolling to collect items!</div>';return;}
+items.sort((a,b)=>getRarity(b.rarity).rank-getRarity(a.rarity).rank);
+$('inventoryList').innerHTML=`<div class="inventory-grid">${items.map(item=>{
 const rarity=getRarity(item.rarity);
-return `
-<article class="inventory-item ${rarity.className}">
-<div class="inventory-item-top">
-<span class="rarity-label">
-<span class="rarity-dot"></span>
-${esc(rarity.label)}
-</span>
-<span class="inventory-quantity">×${fmt(item.quantity)}</span>
-</div>
+return `<article class="inventory-item ${rarity.className}">
+<div class="inventory-item-top"><span class="rarity-label"><span class="rarity-dot"></span>${esc(rarity.label)}</span><span class="inventory-quantity">×${fmt(item.quantity)}</span></div>
 <div class="inventory-item-name">${esc(item.item_name)}</div>
-<div class="inventory-item-bottom">
-<span>COLLECTED</span>
-<span style="color:${rarity.color};font-weight:900">✦ ${esc(rarity.label.toUpperCase())}</span>
-</div>
+<div class="inventory-item-bottom"><span>COLLECTED</span><span style="color:${rarity.color};font-weight:900">✦ ${esc(rarity.label.toUpperCase())}</span></div>
 </article>`;
-}).join('')}
-</div>`;
+}).join('')}</div>`;
 }
-
 async function loadRecent(){
 if(!currentUser)return;
-const {data}=await db.from('roll_history')
-.select('item_name,rarity,created_at')
-.eq('user_id',currentUser.id)
-.order('created_at',{ascending:false})
-.limit(5);
+const {data}=await db.from('roll_history').select('item_name,rarity,created_at').eq('user_id',currentUser.id).order('created_at',{ascending:false}).limit(5);
 $('recentRolls').innerHTML=data&&data.length?data.map(i=>{
 const rarity=getRarity(i.rarity);
-return `
-<div class="rowitem">
-<div>
-<strong>${esc(i.item_name)}</strong>
-<div style="color:${rarity.color};font-size:10px;font-weight:900">${esc(rarity.label.toUpperCase())}</div>
-</div>
-<span class="muted">${new Date(i.created_at).toLocaleString()}</span>
-</div>`;
+return `<div class="rowitem"><div><strong>${esc(i.item_name)}</strong><div style="color:${rarity.color};font-size:10px;font-weight:900">${esc(rarity.label.toUpperCase())}</div></div><span class="muted">${new Date(i.created_at).toLocaleString()}</span></div>`;
 }).join(''):'<div class="empty">No rolls yet.</div>';
 }
 
 /* LEADERBOARD */
 async function loadLeaderboard(){
 if(!currentUser)return;
-const {data,error}=await db.from('leaderboard_view')
-.select('*')
-.order('best_item_weight',{ascending:true,nullsFirst:false})
-.limit(50);
-if(error){
-$('leaderboard').innerHTML='<div class="empty">Could not load leaderboard: '+esc(error.message)+'</div>';
-return;
-}
+const {data,error}=await db.from('leaderboard_view').select('*').order('best_item_weight',{ascending:true,nullsFirst:false}).limit(50);
+if(error){$('leaderboard').innerHTML='<div class="empty">Could not load leaderboard: '+esc(error.message)+'</div>';return;}
 const rows=data||[];
 $('leaderboard').innerHTML=rows.length?rows.map((p,i)=>{
 const isOnline=onlineUserIds.has(String(p.id));
-return `
-<div class="leader">
+return `<div class="leader">
 <div class="rank">#${i+1}</div>
-<div class="leadername">
-<strong>
-<span class="${isOnline?'online-dot':'offline-dot'}" title="${isOnline?'Online':'Offline'}" aria-label="${isOnline?'Online':'Offline'}"></span>
-${esc(p.username)}${String(p.id)===String(currentUser.id)?' (you)':''}
-</strong>
-<small>Best find: ${esc(p.best_item_name||'Nothing yet')}</small>
-<small>Chance: ${esc(p.best_item_rarity||'—')}</small>
-</div>
-<div style="display:flex;flex-direction:column;align-items:flex-end;gap:5px">
-<span class="badge">🪙 ${fmt(p.coins)} coins</span>
-<span class="badge">${fmt(p.total_rolls)} rolls</span>
-</div>
+<div class="leadername"><strong><span class="${isOnline?'online-dot':'offline-dot'}" title="${isOnline?'Online':'Offline'}" aria-label="${isOnline?'Online':'Offline'}"></span>${esc(p.username)}${String(p.id)===String(currentUser.id)?' (you)':''}</strong>
+<small>Best find: ${esc(p.best_item_name||'Nothing yet')}</small><small>Chance: ${esc(p.best_item_rarity||'—')}</small></div>
+<div style="display:flex;flex-direction:column;align-items:flex-end;gap:5px"><span class="badge">🪙 ${fmt(p.coins)} coins</span><span class="badge">${fmt(p.total_rolls)} rolls</span></div>
 </div>`;
 }).join(''):'<div class="empty">No players yet. Invite your friends!</div>';
 }
@@ -826,119 +519,60 @@ ${esc(p.username)}${String(p.id)===String(currentUser.id)?' (you)':''}
 /* LUCK POTIONS */
 function updatePotionDisplay(){
 if(!profile)return;
-const potions=Number(profile.luck_potions||0);
-const remaining=Number(profile.luck_potion_rolls||0);
+const potions=Number(profile.luck_potions||0),remaining=Number(profile.luck_potion_rolls||0);
 $('potionCount').textContent='Available potions: '+fmt(potions);
-$('potionRemaining').textContent=remaining>0
-?'✨ DOUBLE LUCK ACTIVE · '+remaining+' rolls remaining'
-:'No active Luck Potion';
+$('potionRemaining').textContent=remaining>0?'✨ DOUBLE LUCK ACTIVE · '+remaining+' rolls remaining':'No active Luck Potion';
 $('usePotionBtn').disabled=potions<=0||remaining>0;
-$('usePotionBtn').textContent=remaining>0
-?'LUCK POTION ACTIVE'
-:potions>0?'🧪 USE LUCK POTION':'NO POTIONS AVAILABLE';
+$('usePotionBtn').textContent=remaining>0?'LUCK POTION ACTIVE':potions>0?'🧪 USE LUCK POTION':'NO POTIONS AVAILABLE';
 }
-
 $('usePotionBtn').addEventListener('click',async()=>{
 if(!currentUser||!profile)return;
-const button=$('usePotionBtn');
-button.disabled=true;
-button.textContent='ACTIVATING...';
-$('potionStatus').textContent='';
+const button=$('usePotionBtn');button.disabled=true;button.textContent='ACTIVATING...';$('potionStatus').textContent='';
 try{
 const {data,error}=await db.rpc('activate_luck_potion');
 if(error)throw error;
-if(!data||!data.success){
-$('potionStatus').textContent=data?.message||'Could not activate potion.';
-await refreshProfile();
-return;
-}
-await refreshProfile();
-$('potionStatus').textContent='✨ DOUBLE LUCK ACTIVATED FOR 10 ROLLS!';
-}catch(error){
-$('potionStatus').textContent='Error: '+error.message;
-}finally{
-updatePotionDisplay();
-}
+if(!data||!data.success){$('potionStatus').textContent=data?.message||'Could not activate potion.';await refreshProfile();return;}
+await refreshProfile();$('potionStatus').textContent='✨ DOUBLE LUCK ACTIVATED FOR 10 ROLLS!';
+}catch(error){$('potionStatus').textContent='Error: '+error.message;}
+finally{updatePotionDisplay();}
 });
 
 /* CHALLENGES */
 async function loadChallenges(){
 if(!currentUser)return;
-$('challengeList').innerHTML='<div class="empty">Updating challenge progress…</div>';
-$('challengeMessage').textContent='';
+$('challengeList').innerHTML='<div class="empty">Updating challenge progress…</div>';$('challengeMessage').textContent='';
 const {error:refreshError}=await db.rpc('refresh_challenge_progress');
-if(refreshError){
-$('challengeList').innerHTML='<div class="empty">Could not update progress: '+esc(refreshError.message)+'</div>';
-return;
-}
-const {data:challenges,error}=await db.from('challenges')
-.select('*').eq('active',true).order('id');
-if(error){
-$('challengeList').innerHTML='<div class="empty">Could not load challenges: '+esc(error.message)+'</div>';
-return;
-}
-const {data:progress,error:progressError}=await db.from('player_challenges')
-.select('*').eq('user_id',currentUser.id);
-if(progressError){
-$('challengeList').innerHTML='<div class="empty">Could not load your progress: '+esc(progressError.message)+'</div>';
-return;
-}
+if(refreshError){$('challengeList').innerHTML='<div class="empty">Could not update progress: '+esc(refreshError.message)+'</div>';return;}
+const {data:challenges,error}=await db.from('challenges').select('*').eq('active',true).order('id');
+if(error){$('challengeList').innerHTML='<div class="empty">Could not load challenges: '+esc(error.message)+'</div>';return;}
+const {data:progress,error:progressError}=await db.from('player_challenges').select('*').eq('user_id',currentUser.id);
+if(progressError){$('challengeList').innerHTML='<div class="empty">Could not load your progress: '+esc(progressError.message)+'</div>';return;}
 const byId=Object.fromEntries((progress||[]).map(p=>[p.challenge_id,p]));
-if(!challenges||!challenges.length){
-$('challengeList').innerHTML='<div class="empty">No active challenges yet.</div>';
-return;
-}
+if(!challenges||!challenges.length){$('challengeList').innerHTML='<div class="empty">No active challenges yet.</div>';return;}
 $('challengeList').innerHTML=challenges.map(c=>{
 const p=byId[c.id]||{progress:0,claimed:false};
-const current=Math.min(Number(p.progress||0),Number(c.goal_amount));
-const goal=Number(c.goal_amount)||1;
-const percent=Math.min(100,Math.round(current/goal*100));
-const complete=current>=goal;
-const claimed=p.claimed===true;
-let status='In Progress';
-let statusClass='status-progress';
-if(claimed){status='Claimed';statusClass='status-claimed';}
-else if(complete){status='Complete!';statusClass='status-complete';}
-return `
-<article class="challenge-card">
-<div class="challenge-top">
-<div class="challenge-title">${esc(c.title)}</div>
-<span class="challenge-status ${statusClass}">${status}</span>
-</div>
+const current=Math.min(Number(p.progress||0),Number(c.goal_amount)),goal=Number(c.goal_amount)||1;
+const percent=Math.min(100,Math.round(current/goal*100)),complete=current>=goal,claimed=p.claimed===true;
+let status='In Progress',statusClass='status-progress';
+if(claimed){status='Claimed';statusClass='status-claimed';}else if(complete){status='Complete!';statusClass='status-complete';}
+return `<article class="challenge-card">
+<div class="challenge-top"><div class="challenge-title">${esc(c.title)}</div><span class="challenge-status ${statusClass}">${status}</span></div>
 <div class="challenge-desc">${esc(c.description)}</div>
-<div class="challenge-progress-text">
-<span>Progress</span><strong>${fmt(current)} / ${fmt(goal)}</strong>
-</div>
-<div class="progress-track">
-<div class="progress-fill ${complete?'complete':''}" style="width:${percent}%"></div>
-</div>
-<div class="challenge-rewards">
-<span class="reward-pill">🪙 ${fmt(c.reward_coins)} coins</span>
-<span class="reward-pill">🧪 ${fmt(c.reward_luck_potions)} Luck Potions</span>
-</div>
+<div class="challenge-progress-text"><span>Progress</span><strong>${fmt(current)} / ${fmt(goal)}</strong></div>
+<div class="progress-track"><div class="progress-fill ${complete?'complete':''}" style="width:${percent}%"></div></div>
+<div class="challenge-rewards"><span class="reward-pill">🪙 ${fmt(c.reward_coins)} coins</span><span class="reward-pill">🧪 ${fmt(c.reward_luck_potions)} Luck Potions</span></div>
 ${complete&&!claimed?`<button class="claim-btn" data-claim="${c.id}">CLAIM REWARD</button>`:''}
 </article>`;
 }).join('');
-document.querySelectorAll('[data-claim]').forEach(button=>{
-button.addEventListener('click',()=>claimChallenge(button.dataset.claim,button));
-});
+document.querySelectorAll('[data-claim]').forEach(button=>button.addEventListener('click',()=>claimChallenge(button.dataset.claim,button)));
 }
-
 async function claimChallenge(challengeId,button){
 if(!currentUser)return;
-button.disabled=true;
-button.textContent='CLAIMING…';
-$('challengeMessage').textContent='';
+button.disabled=true;button.textContent='CLAIMING…';$('challengeMessage').textContent='';
 const {data,error}=await db.rpc('claim_challenge',{p_challenge_id:Number(challengeId)});
-if(error){
-$('challengeMessage').textContent='Could not claim reward: '+error.message;
-button.disabled=false;
-button.textContent='CLAIM REWARD';
-return;
-}
+if(error){$('challengeMessage').textContent='Could not claim reward: '+error.message;button.disabled=false;button.textContent='CLAIM REWARD';return;}
 $('challengeMessage').textContent='🎉 Reward claimed! +'+fmt(data?.coins)+' coins and +'+fmt(data?.luck_potions)+' Luck Potions!';
-await refreshProfile();
-await loadChallenges();
+await refreshProfile();await loadChallenges();
 }
 
 /* UPGRADES */
@@ -949,7 +583,6 @@ if(kind==='multi')return Math.floor(1000*Math.pow(1.7,Number(profile.multi_level
 if(kind==='coin')return Math.floor(200*Math.pow(1.4,Number(profile.coin_level||1)-1));
 return 10000;
 }
-
 function renderUpgrades(){
 if(!profile)return;
 const autoUnlocked=profile.auto_roll_unlocked===true;
@@ -961,62 +594,38 @@ const upgrades=[
 ['auto','Auto Roll','Unlock automatic rolling. Start and stop whenever you want.',autoUnlocked?'UNLOCKED':'Permanent unlock']
 ];
 $('upgradeGrid').innerHTML=upgrades.map(([kind,title,desc,level])=>{
-const cost=upgradeCost(kind);
-const owned=kind==='auto'&&autoUnlocked;
+const cost=upgradeCost(kind),owned=kind==='auto'&&autoUnlocked;
 const maxed=(kind==='speed'&&Number(profile.speed_level)>=70)||(kind==='luck'&&Number(profile.luck_level)>=70)||(kind==='multi'&&Number(profile.multi_level)>=20)||(kind==='coin'&&Number(profile.coin_level)>=70);
 const cannotAfford=Number(profile.coins)<cost;
-return `<article class="card upgrade">
-<div class="tag">${level}</div><h3>${title}</h3><p>${desc}</p>
-<button data-upgrade="${kind}" ${owned||maxed||cannotAfford?'disabled':''}>
-${owned?'Already unlocked':maxed?'MAX LEVEL':(kind==='auto'?'Unlock · ':'Upgrade · ')+fmt(cost)+' coins'}
-</button></article>`;
+return `<article class="card upgrade"><div class="tag">${level}</div><h3>${title}</h3><p>${desc}</p><button data-upgrade="${kind}" ${owned||maxed||cannotAfford?'disabled':''}>${owned?'Already unlocked':maxed?'MAX LEVEL':(kind==='auto'?'Unlock · ':'Upgrade · ')+fmt(cost)+' coins'}</button></article>`;
 }).join('');
-document.querySelectorAll('[data-upgrade]').forEach(b=>{
-b.addEventListener('click',()=>buyUpgrade(b.dataset.upgrade,b));
-});
+document.querySelectorAll('[data-upgrade]').forEach(b=>b.addEventListener('click',()=>buyUpgrade(b.dataset.upgrade,b)));
 }
-
 async function buyUpgrade(kind,button){
-button.disabled=true;
-button.textContent='Upgrading…';
+button.disabled=true;button.textContent='Upgrading…';
 const {error}=await db.rpc('buy_upgrade',{upgrade_kind:kind});
-if(error){
-alert(error.message);
-button.disabled=false;
-await refreshProfile();
-return;
-}
-await refreshProfile();
-await loadChallenges();
+if(error){alert(error.message);button.disabled=false;await refreshProfile();return;}
+await refreshProfile();await loadChallenges();
 if(kind==='auto')alert('Auto Roll unlocked! Go to Home to use it.');
 }
 
-/* ROLLING + 9 RARITY CUTSCENES */
-
-let skipCurrentCutscene=false;
-let activeCutsceneTimer=null;
-
+/* ROLLING + CUTSCENES */
+let skipCurrentCutscene=false,activeCutsceneTimer=null,activeCutsceneFinish=null;
 const cutsceneSettings={
-common:{duration:850,icon:'✦'},
-uncommon:{duration:1100,icon:'🍀'},
-rare:{duration:1400,icon:'💎'},
-epic:{duration:1750,icon:'🌀'},
-legendary:{duration:2100,icon:'👑'},
-mythic:{duration:2450,icon:'🔥'},
-secret:{duration:2800,icon:'🌌'},
-divine:{duration:3400,icon:'☀️'},
+common:{duration:850,icon:'✦'},uncommon:{duration:1100,icon:'🍀'},
+rare:{duration:1400,icon:'💎'},epic:{duration:1750,icon:'🌀'},
+legendary:{duration:2100,icon:'👑'},mythic:{duration:2450,icon:'🔥'},
+secret:{duration:2800,icon:'🌌'},divine:{duration:3400,icon:'☀️'},
 origin:{duration:4800,icon:'✧'}
 };
 
 function playRarityCutscene(item){
 return new Promise(resolve=>{
-const rarity=getRarity(item.rarity);
-const key=rarity.className;
+if(rollMinimized){resolve();return;}
+const rarity=getRarity(item.rarity),key=rarity.className;
 const settings=cutsceneSettings[key]||cutsceneSettings.common;
 const overlay=$('cutsceneOverlay');
-
 skipCurrentCutscene=false;
-
 overlay.className='active '+key;
 overlay.style.setProperty('--scene-color',rarity.color);
 $('sceneIcon').textContent=settings.icon;
@@ -1024,113 +633,88 @@ $('sceneRarity').textContent=rarity.label.toUpperCase();
 $('sceneRarity').style.color=rarity.color;
 $('sceneItem').textContent=item.item_name;
 $('sceneItem').style.color='#fff';
-
-if(key==='legendary'||key==='mythic'||key==='secret'||key==='divine'||key==='origin'){
-overlay.classList.add('reveal');
-}
+if(['legendary','mythic','secret','divine','origin'].includes(key))overlay.classList.add('reveal');
 
 const finish=()=>{
-clearTimeout(activeCutsceneTimer);
-activeCutsceneTimer=null;
+clearTimeout(activeCutsceneTimer);activeCutsceneTimer=null;
 $('sceneSkip').removeEventListener('click',skip);
 overlay.classList.remove('active','reveal');
+if(activeCutsceneFinish===finish)activeCutsceneFinish=null;
 resolve();
 };
-
-const skip=()=>{
-skipCurrentCutscene=true;
-finish();
-};
-
+const skip=()=>{skipCurrentCutscene=true;finish();};
+activeCutsceneFinish=finish;
 $('sceneSkip').addEventListener('click',skip);
-
 activeCutsceneTimer=setTimeout(finish,settings.duration);
 });
 }
 
+function minimizeRolling(){
+if(!autoRunning)return;
+rollMinimized=true;
+$('miniRollPanel').classList.add('visible');
+$('minimizeRollBtn').classList.add('hidden');
+/* Finish any cutscene currently on screen immediately. */
+if(activeCutsceneFinish)activeCutsceneFinish();
+$('cutsceneOverlay').classList.remove('active','reveal');
+}
+function reopenRolling(){
+rollMinimized=false;
+$('miniRollPanel').classList.remove('visible');
+setTab('home');
+if(autoRunning)$('minimizeRollBtn').classList.remove('hidden');
+}
 function renderRollResult(item){
-const rarity=getRarity(item.rarity);
-const result=document.createElement('div');
+const rarity=getRarity(item.rarity),result=document.createElement('div');
 result.className='result';
 result.style.borderColor=rarity.color+'66';
 result.style.boxShadow='inset 0 0 20px '+rarity.color+'12';
-result.innerHTML=`
-<div class="eyebrow">YOU ROLLED</div>
-<strong>${esc(item.item_name)}</strong>
-<div style="color:${rarity.color};font-weight:950;margin-top:5px">
-${esc(rarity.label.toUpperCase())}
-</div>`;
+result.innerHTML=`<div class="eyebrow">YOU ROLLED</div><strong>${esc(item.item_name)}</strong><div style="color:${rarity.color};font-weight:950;margin-top:5px">${esc(rarity.label.toUpperCase())}</div>`;
 $('rollResult').appendChild(result);
 }
 
 async function performOneRoll(){
 if(rolling||!currentUser||!profile)return false;
-
-rolling=true;
-$('rollBtn').disabled=true;
-$('rollBtn').textContent='ROLLING…';
+rolling=true;$('rollBtn').disabled=true;$('rollBtn').textContent='ROLLING…';
 $('rollResult').innerHTML='';
-
 try{
 const speedLevel=Math.min(70,Math.max(1,Number(profile.speed_level)||1));
 const delay=1400-((speedLevel-1)*(1150/69));
-
 await new Promise(resolve=>setTimeout(resolve,delay));
-
 const {data,error}=await db.rpc('perform_roll');
 if(error)throw error;
-
 const results=data||[];
-if(!results.length){
-throw new Error('The roll returned no items. Check the perform_roll function.');
-}
-
-/* SHOW EACH ITEM WITH ITS OWN CUTSCENE */
+if(!results.length)throw new Error('The roll returned no items. Check the perform_roll function.');
 for(const item of results){
 await playRarityCutscene(item);
 renderRollResult(item);
 }
-
-/* UPDATE PLAYER DATA AFTER ALL REVEALS */
-await Promise.all([
-refreshProfile(),
-loadInventory(),
-loadRecent(),
-loadLeaderboard(),
-loadChallenges(),
-loadBestFind()
-]);
-
+await Promise.all([refreshProfile(),loadInventory(),loadRecent(),loadLeaderboard(),loadChallenges(),loadBestFind()]);
 return true;
-
 }catch(err){
-$('rollResult').innerHTML=
-`<div class="result">${esc(err.message||'Something went wrong.')}</div>`;
+$('rollResult').innerHTML=`<div class="result">${esc(err.message||'Something went wrong.')}</div>`;
 $('rollNote').textContent='Something went wrong. Check the message above.';
 return false;
-
 }finally{
-clearTimeout(activeCutsceneTimer);
-activeCutsceneTimer=null;
+clearTimeout(activeCutsceneTimer);activeCutsceneTimer=null;activeCutsceneFinish=null;
 $('cutsceneOverlay').classList.remove('active','reveal');
-rolling=false;
-$('rollBtn').textContent='✦ ROLL ✦';
+rolling=false;$('rollBtn').textContent='✦ ROLL ✦';
 await loadRollAvailability();
 }
 }
-
 $('rollBtn').addEventListener('click',async()=>{
 if(autoRunning)return;
 $('rollNote').textContent='Good luck…';
 await performOneRoll();
-if(!autoRunning){
-$('rollNote').textContent='Roll again whenever you are ready!';
-}
+if(!autoRunning)$('rollNote').textContent='Roll again whenever you are ready!';
 });
+
 /* AUTO ROLL */
 async function startAutoRoll(){
 if(autoRunning||!profile||profile.auto_roll_unlocked!==true)return;
-autoRunning=true;
+autoRunning=true;rollMinimized=false;
+$('miniRollPanel').classList.remove('visible');
+$('minimizeRollBtn').classList.remove('hidden');
 $('autoStatus').textContent='AUTO ROLL IS RUNNING';
 $('autoStartBtn').disabled=true;
 $('rollBtn').disabled=true;
@@ -1140,71 +724,54 @@ if(!success){stopAutoRoll();break;}
 if(autoRunning)await new Promise(resolve=>setTimeout(resolve,500));
 }
 $('autoStartBtn').disabled=false;
+$('minimizeRollBtn').classList.add('hidden');
 }
-
 function stopAutoRoll(){
-autoRunning=false;
+autoRunning=false;rollMinimized=false;
 $('autoStatus').textContent='Auto Roll stopped.';
 $('autoStartBtn').disabled=false;
+$('minimizeRollBtn').classList.add('hidden');
+$('miniRollPanel').classList.remove('visible');
+if(activeCutsceneFinish)activeCutsceneFinish();
+$('cutsceneOverlay').classList.remove('active','reveal');
 }
-
 $('autoStartBtn').addEventListener('click',startAutoRoll);
 $('autoStopBtn').addEventListener('click',stopAutoRoll);
+$('minimizeRollBtn').addEventListener('click',minimizeRolling);
+$('reopenRollBtn').addEventListener('click',reopenRolling);
+$('miniStopBtn').addEventListener('click',stopAutoRoll);
 $('refreshChallengesBtn').addEventListener('click',loadChallenges);
 
 /* LIVE SUPABASE PRESENCE */
 function subscribeLive(){
-if(realtimeChannel){
-db.removeChannel(realtimeChannel);
-realtimeChannel=null;
-}
+if(realtimeChannel){db.removeChannel(realtimeChannel);realtimeChannel=null;}
 onlineUserIds.clear();
-const channel=db.channel('friends-rng-online',{
-config:{presence:{key:String(currentUser.id)}}
-});
+const channel=db.channel('friends-rng-online',{config:{presence:{key:String(currentUser.id)}}});
 realtimeChannel=channel;
 channel.on('presence',{event:'sync'},()=>{
-const state=channel.presenceState();
-const ids=new Set();
+const state=channel.presenceState(),ids=new Set();
 Object.entries(state).forEach(([key,metas])=>{
 ids.add(String(key));
-(metas||[]).forEach(meta=>{
-if(meta.user_id)ids.add(String(meta.user_id));
+(metas||[]).forEach(meta=>{if(meta.user_id)ids.add(String(meta.user_id));});
 });
+onlineUserIds=ids;if(currentUser)loadLeaderboard();
 });
-onlineUserIds=ids;
-if(currentUser)loadLeaderboard();
-});
-channel.on('postgres_changes',{event:'*',schema:'public',table:'profiles'},()=>{
-refreshProfile();
-loadLeaderboard();
-})
-.on('postgres_changes',{event:'*',schema:'public',table:'inventory'},()=>{
-loadLeaderboard();
-})
+channel.on('postgres_changes',{event:'*',schema:'public',table:'profiles'},()=>{refreshProfile();loadLeaderboard();})
+.on('postgres_changes',{event:'*',schema:'public',table:'inventory'},()=>{loadLeaderboard();})
 .on('postgres_changes',{event:'*',schema:'public',table:'player_challenges'},()=>{
 if(!$('tab-challenges').classList.contains('hidden'))loadChallenges();
 });
 channel.subscribe(async status=>{
 if(status==='SUBSCRIBED'){
-const {error}=await channel.track({
-user_id:currentUser.id,
-username:profile?.username||'Player',
-online_at:new Date().toISOString()
-});
+const {error}=await channel.track({user_id:currentUser.id,username:profile?.username||'Player',online_at:new Date().toISOString()});
 if(error)console.error('Could not set online status:',error);
-}else if(status==='CHANNEL_ERROR'||status==='TIMED_OUT'){
-console.error('Live connection issue:',status);
-}
+}else if(status==='CHANNEL_ERROR'||status==='TIMED_OUT'){console.error('Live connection issue:',status);}
 });
 }
 
 function esc(value){
-return String(value??'').replace(/[&<>"']/g,c=>({
-'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
-}[c]));
+return String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 }
-
 db.auth.getSession().then(({data,error})=>{
 if(error){console.error(error);return;}
 if(data.session){
