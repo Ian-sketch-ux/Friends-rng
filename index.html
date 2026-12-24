@@ -38,7 +38,7 @@ input{width:100%;background:#080e19;border:1px solid var(--line);border-radius:1
 .eyebrow{color:var(--cyan);font-weight:800;letter-spacing:.15em;font-size:10px}
 .hero h1{font-size:clamp(25px,5vw,36px);line-height:1.05;margin:7px 0}
 .hero .muted{font-size:12px}
-.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:9px 0;flex-shrink:0}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:9px 0;flex-shrink:0}
 .stat,.card{background:linear-gradient(145deg,#121c2d,#0e1522);border:1px solid var(--line);border-radius:15px;padding:12px}
 .stat small{display:block;color:var(--muted);font-size:10px}
 .stat strong{font-size:20px}
@@ -75,12 +75,34 @@ input{width:100%;background:#080e19;border:1px solid var(--line);border-radius:1
 .auto-stop{background:#512b3a;border:1px solid #a34e69;color:white}
 .auto-status{text-align:center;color:var(--green);font-size:12px;margin-top:8px}
 .bottomnote{text-align:center;color:#65738a;font-size:9px;margin:7px 0 0;letter-spacing:.15em;flex-shrink:0}
+
+/* CHALLENGES */
+.challenge-card{background:linear-gradient(145deg,#151f32,#101827);border:1px solid #30415c;border-radius:15px;padding:14px;margin-bottom:10px}
+.challenge-top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.challenge-title{font-size:15px;font-weight:900}
+.challenge-desc{font-size:12px;color:var(--muted);margin:4px 0 12px}
+.challenge-progress-text{display:flex;justify-content:space-between;gap:8px;font-size:11px;color:var(--muted);margin-bottom:6px}
+.progress-track{height:9px;background:#080e19;border:1px solid #28364c;border-radius:99px;overflow:hidden}
+.progress-fill{height:100%;border-radius:99px;background:linear-gradient(90deg,#65e5ff,#9b7cff);transition:width .3s}
+.progress-fill.complete{background:linear-gradient(90deg,#57e6a2,#65e5ff)}
+.challenge-rewards{display:flex;gap:7px;flex-wrap:wrap;margin-top:11px}
+.reward-pill{font-size:11px;padding:5px 8px;border-radius:8px;background:#202c42;color:#cbd8ed;border:1px solid #354763}
+.challenge-status{font-size:10px;font-weight:900;letter-spacing:.06em;padding:5px 8px;border-radius:99px;white-space:nowrap}
+.status-progress{background:#26334a;color:#a9c8ef}
+.status-complete{background:#46391e;color:#ffd36b}
+.status-claimed{background:#173d32;color:#57e6a2}
+.claim-btn{width:100%;padding:10px;border-radius:10px;margin-top:12px;font-weight:900;background:linear-gradient(100deg,#57e6a2,#65e5ff);color:#07101b}
+.claim-btn:disabled{opacity:.5;cursor:not-allowed}
+.challenge-message{font-size:12px;color:var(--gold);margin-top:8px}
+.potion-stat strong{color:#b69aff}
 @keyframes pop{0%{transform:scale(.88);opacity:0}70%{transform:scale(1.025)}100%{transform:scale(1);opacity:1}}
 @media(max-width:650px){
 .wrap{padding:10px 11px}.auth{padding:21px}.stats{gap:6px}
-.stat{padding:9px 7px}.stat strong{font-size:17px}
+.stat{padding:9px 7px}.stat strong{font-size:16px}
+.stat small{font-size:9px}
 .hero{padding:13px 15px}.hero h1{font-size:26px}
 .tab{padding:8px 10px;font-size:12px}.grid{grid-template-columns:1fr}
+.challenge-card{padding:12px}
 }
 </style>
 </head>
@@ -132,6 +154,7 @@ input{width:100%;background:#080e19;border:1px solid var(--line);border-radius:1
 <div class="stat"><small>YOUR COINS</small><strong id="coins">500</strong></div>
 <div class="stat"><small>TOTAL ROLLS</small><strong id="totalRolls">0</strong></div>
 <div class="stat"><small>BEST FIND</small><strong id="bestFind">—</strong></div>
+<div class="stat potion-stat"><small>LUCK POTIONS 🧪</small><strong id="luckPotions">0</strong></div>
 </div>
 
 <nav class="tabs">
@@ -150,13 +173,11 @@ input{width:100%;background:#080e19;border:1px solid var(--line);border-radius:1
 </div>
 <button class="bigroll" id="rollBtn" disabled>✦ ROLL ✦</button>
 <div class="rollnote" id="rollNote">Checking available items…</div>
-
 <div id="autoControls" class="auto-controls hidden">
 <button class="auto-start" id="autoStartBtn">▶ START AUTO ROLL</button>
 <button class="auto-stop" id="autoStopBtn">■ STOP</button>
 </div>
 <div id="autoStatus" class="auto-status"></div>
-
 <div id="rollResult"></div>
 <div class="sectionhead"><h2>Latest discoveries</h2></div>
 <div class="card" id="recentRolls"><div class="empty">No rolls yet.</div></div>
@@ -178,8 +199,13 @@ input{width:100%;background:#080e19;border:1px solid var(--line);border-radius:1
 </section>
 
 <section id="tab-challenges" class="hidden">
-<div class="sectionhead"><h2>Challenges</h2></div>
-<div class="card" id="challengeList"><div class="empty">Challenges are coming soon.</div></div>
+<div class="sectionhead">
+<h2>Challenges</h2>
+<button class="badge" id="refreshChallengesBtn" style="background:#202c42">↻ Refresh</button>
+</div>
+<p class="muted" style="font-size:12px;margin:0 0 12px">Complete challenges to earn coins and Luck Potions!</p>
+<div id="challengeMessage" class="challenge-message"></div>
+<div id="challengeList"><div class="empty">Loading challenges…</div></div>
 </section>
 </main>
 
@@ -331,14 +357,13 @@ if(!profile)return;
 $('coins').textContent=fmt(profile.coins);
 $('totalRolls').textContent=fmt(profile.total_rolls);
 $('bestFind').textContent=profile.best_item_name||'—';
+$('luckPotions').textContent=fmt(profile.luck_potions);
 $('multiBadge').textContent=(1+Number(profile.multi_level||0))+'× roll';
 
 const unlocked=profile.auto_roll_unlocked===true;
 $('autoControls').classList.toggle('hidden',!unlocked);
 
-if(!unlocked){
-$('autoStatus').textContent='';
-}
+if(!unlocked)$('autoStatus').textContent='';
 
 renderUpgrades();
 }
@@ -417,37 +442,125 @@ $('leaderboard').innerHTML=rows.length?rows.map((p,i)=>`
 </div>`).join(''):'<div class="empty">No players yet. Invite your friends!</div>';
 }
 
+/* CHALLENGE SYSTEM */
+
 async function loadChallenges(){
 if(!currentUser)return;
 
-const {data,error}=await db.from('challenges')
+$('challengeList').innerHTML='<div class="empty">Updating challenge progress…</div>';
+$('challengeMessage').textContent='';
+
+const {error:refreshError}=await db.rpc('refresh_challenge_progress');
+
+if(refreshError){
+$('challengeList').innerHTML='<div class="empty">Could not update progress: '+esc(refreshError.message)+'</div>';
+return;
+}
+
+const {data:challenges,error}=await db.from('challenges')
 .select('*')
 .eq('active',true)
 .order('id');
 
-if(error||!data||!data.length){
-$('challengeList').innerHTML='<div class="empty">Challenges are coming soon.</div>';
+if(error){
+$('challengeList').innerHTML='<div class="empty">Could not load challenges: '+esc(error.message)+'</div>';
 return;
 }
 
-const {data:progress}=await db.from('player_challenges')
+const {data:progress,error:progressError}=await db.from('player_challenges')
 .select('*')
 .eq('user_id',currentUser.id);
 
+if(progressError){
+$('challengeList').innerHTML='<div class="empty">Could not load your progress: '+esc(progressError.message)+'</div>';
+return;
+}
+
 const byId=Object.fromEntries((progress||[]).map(p=>[p.challenge_id,p]));
 
-$('challengeList').innerHTML=data.map(c=>{
-const p=byId[c.id]||{progress:0,claimed:false};
-return `<div class="rowitem">
-<div>
-<strong>${esc(c.title)}</strong>
-<p>${esc(c.description)}</p>
-<small class="muted">Progress: ${fmt(p.progress)} / ${fmt(c.goal_amount)}</small>
-</div>
-<span class="badge">${fmt(c.reward_coins)} coins · ${fmt(c.reward_luck_potions)} potions</span>
-</div>`;
-}).join('');
+if(!challenges||!challenges.length){
+$('challengeList').innerHTML='<div class="empty">No active challenges yet.</div>';
+return;
 }
+
+$('challengeList').innerHTML=challenges.map(c=>{
+const p=byId[c.id]||{progress:0,claimed:false};
+const current=Math.min(Number(p.progress||0),Number(c.goal_amount));
+const goal=Number(c.goal_amount)||1;
+const percent=Math.min(100,Math.round(current/goal*100));
+const complete=current>=goal;
+const claimed=p.claimed===true;
+
+let status='In Progress';
+let statusClass='status-progress';
+
+if(claimed){
+status='Claimed';
+statusClass='status-claimed';
+}else if(complete){
+status='Complete!';
+statusClass='status-complete';
+}
+
+return `
+<article class="challenge-card">
+<div class="challenge-top">
+<div class="challenge-title">${esc(c.title)}</div>
+<span class="challenge-status ${statusClass}">${status}</span>
+</div>
+<div class="challenge-desc">${esc(c.description)}</div>
+<div class="challenge-progress-text">
+<span>Progress</span>
+<strong>${fmt(current)} / ${fmt(goal)}</strong>
+</div>
+<div class="progress-track">
+<div class="progress-fill ${complete?'complete':''}" style="width:${percent}%"></div>
+</div>
+<div class="challenge-rewards">
+<span class="reward-pill">🪙 ${fmt(c.reward_coins)} coins</span>
+<span class="reward-pill">🧪 ${fmt(c.reward_luck_potions)} Luck Potions</span>
+</div>
+${complete&&!claimed?`
+<button class="claim-btn" data-claim="${c.id}">CLAIM REWARD</button>
+`:''}
+</article>`;
+}).join('');
+
+document.querySelectorAll('[data-claim]').forEach(button=>{
+button.addEventListener('click',()=>claimChallenge(button.dataset.claim,button));
+});
+}
+
+async function claimChallenge(challengeId,button){
+if(!currentUser)return;
+
+button.disabled=true;
+button.textContent='CLAIMING…';
+$('challengeMessage').textContent='';
+
+const {data,error}=await db.rpc('claim_challenge',{
+p_challenge_id:Number(challengeId)
+});
+
+if(error){
+$('challengeMessage').textContent='Could not claim reward: '+error.message;
+button.disabled=false;
+button.textContent='CLAIM REWARD';
+return;
+}
+
+$('challengeMessage').textContent=
+'🎉 Reward claimed! +' +
+fmt(data?.coins)+' coins and +' +
+fmt(data?.luck_potions)+' Luck Potions!';
+
+await refreshProfile();
+await loadChallenges();
+}
+
+$('refreshChallengesBtn').addEventListener('click',loadChallenges);
+
+/* UPGRADES */
 
 function upgradeCost(kind){
 if(kind==='speed')return Math.floor(100*Math.pow(1.65,Number(profile.speed_level)-1));
@@ -466,7 +579,7 @@ const upgrades=[
 ['speed','Roll speed','Faster roll animations. Each level makes rolling noticeably quicker.','Level '+profile.speed_level],
 ['luck','Better luck','Improve your chances of finding rare items.','Level '+profile.luck_level],
 ['multi','Multi-roll','Roll one additional item each time','Level '+profile.multi_level],
-['coin','Coin Bonus','Earn 50% more coins from every roll per level.','Level '+(profile.coin_level||1)],
+['coin','Coin Bonus','Earn more coins from every roll.','Level '+(profile.coin_level||1)],
 ['auto','Auto Roll','Unlock automatic rolling. Start and stop whenever you want.',autoUnlocked?'UNLOCKED':'Permanent unlock']
 ];
 
@@ -504,11 +617,14 @@ return;
 }
 
 await refreshProfile();
+await loadChallenges();
 
 if(kind==='auto'){
 alert('Auto Roll unlocked! Go to Home to use it.');
 }
 }
+
+/* ROLLING */
 
 async function performOneRoll(){
 if(rolling||!currentUser||!profile)return false;
@@ -539,7 +655,8 @@ await Promise.all([
 refreshProfile(),
 loadInventory(),
 loadRecent(),
-loadLeaderboard()
+loadLeaderboard(),
+loadChallenges()
 ]);
 
 return true;
@@ -598,6 +715,8 @@ $('autoStartBtn').disabled=false;
 $('autoStartBtn').addEventListener('click',startAutoRoll);
 $('autoStopBtn').addEventListener('click',stopAutoRoll);
 
+/* LIVE UPDATES */
+
 function subscribeLive(){
 if(realtimeChannel)db.removeChannel(realtimeChannel);
 
@@ -608,6 +727,11 @@ loadLeaderboard();
 })
 .on('postgres_changes',{event:'*',schema:'public',table:'inventory'},()=>{
 loadLeaderboard();
+})
+.on('postgres_changes',{event:'*',schema:'public',table:'player_challenges'},()=>{
+if($('tab-challenges').classList.contains('hidden')===false){
+loadChallenges();
+}
 })
 .subscribe();
 }
