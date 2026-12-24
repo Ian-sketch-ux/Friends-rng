@@ -214,7 +214,7 @@ input{width:100%;background:#080e19;border:1px solid var(--line);border-radius:1
 
 <script>
 const SUPABASE_URL='https://nwgvhhvjjyuznqbuznie.supabase.co';
-const SUPABASE_PUBLISHABLE_KEY='sb_publishable_6ofL1N61jG7RWdDcW6L-RA_qHzUcxCY';
+const SUPABASE_PUBLISHABLE_KEY='sb_publishable_6ofL1N6G7RWdDcW6L-RA_qHzUcxCY';
 
 const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY,{
 auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,storage:window.localStorage}
@@ -328,7 +328,8 @@ loadInventory(),
 loadRecent(),
 loadLeaderboard(),
 loadChallenges(),
-loadRollAvailability()
+loadRollAvailability(),
+loadBestFind()
 ]);
 
 subscribeLive();
@@ -356,7 +357,6 @@ if(!profile)return;
 
 $('coins').textContent=fmt(profile.coins);
 $('totalRolls').textContent=fmt(profile.total_rolls);
-$('bestFind').textContent=profile.best_item_name||'—';
 $('luckPotions').textContent=fmt(profile.luck_potions);
 $('multiBadge').textContent=(1+Number(profile.multi_level||0))+'× roll';
 
@@ -374,6 +374,27 @@ if(!error&&data){
 profile=data;
 renderProfile();
 }
+}
+
+/* BEST FIND: GET THE RAREST ITEM FROM ROLL HISTORY */
+
+async function loadBestFind(){
+if(!currentUser)return;
+
+const {data,error}=await db.from('roll_history')
+.select('item_name,rarity,weight')
+.eq('user_id',currentUser.id)
+.order('weight',{ascending:true})
+.limit(1)
+.maybeSingle();
+
+if(error){
+console.error('Best find error:',error);
+return;
+}
+
+$('bestFind').textContent=data?.item_name||'—';
+$('bestFind').title=data?data.rarity:'';
 }
 
 async function loadInventory(){
@@ -656,7 +677,8 @@ refreshProfile(),
 loadInventory(),
 loadRecent(),
 loadLeaderboard(),
-loadChallenges()
+loadChallenges(),
+loadBestFind()
 ]);
 
 return true;
