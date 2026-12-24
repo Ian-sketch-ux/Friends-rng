@@ -66,28 +66,10 @@ input{width:100%;background:#080e19;border:1px solid var(--line);border-radius:1
 .upgrade button:disabled{opacity:.4;cursor:not-allowed}
 .leader{display:flex;align-items:center;gap:10px;padding:11px;border-bottom:1px solid var(--line)}
 .leadername{flex:1;min-width:0}
-.leadername small{display:block;color:var(--muted)}
 .rank{font-weight:900;color:var(--gold);width:25px}
-
-/* ONLINE STATUS DOTS */
-.online-dot,.offline-dot{
-display:inline-block;
-width:9px;
-height:9px;
-border-radius:50%;
-margin-right:7px;
-vertical-align:middle;
-flex-shrink:0;
-}
-.online-dot{
-background:#35e879;
-box-shadow:0 0 8px #35e87999;
-}
-.offline-dot{
-background:#687386;
-box-shadow:0 0 4px #68738655;
-}
-
+.online-dot,.offline-dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:7px;vertical-align:middle;flex-shrink:0}
+.online-dot{background:#35e879;box-shadow:0 0 8px #35e87999}
+.offline-dot{background:#687386;box-shadow:0 0 4px #68738655}
 .badge{font-size:10px;border:1px solid #43516a;border-radius:99px;padding:4px 7px;color:#c4d1e4;white-space:nowrap}
 .auto-controls{display:flex;gap:8px;margin-top:10px}
 .auto-controls button{flex:1;padding:12px;border-radius:12px;font-weight:900}
@@ -260,8 +242,6 @@ let profile=null;
 let realtimeChannel=null;
 let rolling=false;
 let autoRunning=false;
-
-/* Tracks which player IDs are currently online */
 let onlineUserIds=new Set();
 
 const $=id=>document.getElementById(id);
@@ -395,17 +375,13 @@ $('rollNote').textContent=count?count+' items ready. Good luck!':'No items avail
 
 function renderProfile(){
 if(!profile)return;
-
 $('coins').textContent=fmt(profile.coins);
 $('totalRolls').textContent=fmt(profile.total_rolls);
 $('luckPotions').textContent=fmt(profile.luck_potions);
 $('multiBadge').textContent=(1+Number(profile.multi_level||0))+'× roll';
-
 const unlocked=profile.auto_roll_unlocked===true;
 $('autoControls').classList.toggle('hidden',!unlocked);
-
 if(!unlocked)$('autoStatus').textContent='';
-
 renderUpgrades();
 }
 
@@ -419,39 +395,29 @@ renderProfile();
 
 async function loadBestFind(){
 if(!currentUser)return;
-
 const {data,error}=await db.from('roll_history')
 .select('item_name,rarity,weight')
 .eq('user_id',currentUser.id)
 .order('weight',{ascending:true})
 .limit(1)
 .maybeSingle();
-
-if(error){
-console.error('Best find error:',error);
-return;
-}
-
+if(error){console.error('Best find error:',error);return;}
 $('bestFind').textContent=data?.item_name||'—';
 $('bestFind').title=data?data.rarity:'';
 }
 
 async function loadInventory(){
 if(!currentUser)return;
-
 const {data,error}=await db.from('inventory')
 .select('item_name,rarity,quantity,created_at')
 .eq('user_id',currentUser.id)
 .order('created_at',{ascending:false});
-
 if(error){
 $('inventoryList').innerHTML='<div class="empty">Could not load inventory: '+esc(error.message)+'</div>';
 return;
 }
-
 const items=data||[];
 $('inventoryCount').textContent=items.length+' unique';
-
 $('inventoryList').innerHTML=items.length?items.map(i=>`
 <div class="rowitem">
 <div><strong>${esc(i.item_name)}</strong><div class="tag">${esc(i.rarity)}</div></div>
@@ -461,13 +427,11 @@ $('inventoryList').innerHTML=items.length?items.map(i=>`
 
 async function loadRecent(){
 if(!currentUser)return;
-
 const {data}=await db.from('roll_history')
 .select('item_name,rarity,created_at')
 .eq('user_id',currentUser.id)
 .order('created_at',{ascending:false})
 .limit(5);
-
 $('recentRolls').innerHTML=data&&data.length?data.map(i=>`
 <div class="rowitem">
 <div><strong>${esc(i.item_name)}</strong><div class="tag">${esc(i.rarity)}</div></div>
@@ -475,7 +439,7 @@ $('recentRolls').innerHTML=data&&data.length?data.map(i=>`
 </div>`).join(''):'<div class="empty">No rolls yet.</div>';
 }
 
-/* LEADERBOARD WITH LIVE ONLINE DOTS */
+/* LEADERBOARD WITH COINS AND ONLINE STATUS */
 async function loadLeaderboard(){
 if(!currentUser)return;
 
@@ -500,55 +464,45 @@ return `
 <div class="leadername">
 <strong>
 <span class="${isOnline?'online-dot':'offline-dot'}" title="${isOnline?'Online':'Offline'}" aria-label="${isOnline?'Online':'Offline'}"></span>
-${esc(p.username)}${p.id===currentUser.id?' (you)':''}
+${esc(p.username)}${String(p.id)===String(currentUser.id)?' (you)':''}
 </strong>
 <small>Best find: ${esc(p.best_item_name||'Nothing yet')}</small>
 <small>Chance: ${esc(p.best_item_rarity||'—')}</small>
 </div>
+<div style="display:flex;flex-direction:column;align-items:flex-end;gap:5px">
+<span class="badge">🪙 ${fmt(p.coins)} coins</span>
 <span class="badge">${fmt(p.total_rolls)} rolls</span>
+</div>
 </div>`;
 }).join(''):'<div class="empty">No players yet. Invite your friends!</div>';
 }
 
 async function loadChallenges(){
 if(!currentUser)return;
-
 $('challengeList').innerHTML='<div class="empty">Updating challenge progress…</div>';
 $('challengeMessage').textContent='';
-
 const {error:refreshError}=await db.rpc('refresh_challenge_progress');
-
 if(refreshError){
 $('challengeList').innerHTML='<div class="empty">Could not update progress: '+esc(refreshError.message)+'</div>';
 return;
 }
-
 const {data:challenges,error}=await db.from('challenges')
-.select('*')
-.eq('active',true)
-.order('id');
-
+.select('*').eq('active',true).order('id');
 if(error){
 $('challengeList').innerHTML='<div class="empty">Could not load challenges: '+esc(error.message)+'</div>';
 return;
 }
-
 const {data:progress,error:progressError}=await db.from('player_challenges')
-.select('*')
-.eq('user_id',currentUser.id);
-
+.select('*').eq('user_id',currentUser.id);
 if(progressError){
 $('challengeList').innerHTML='<div class="empty">Could not load your progress: '+esc(progressError.message)+'</div>';
 return;
 }
-
 const byId=Object.fromEntries((progress||[]).map(p=>[p.challenge_id,p]));
-
 if(!challenges||!challenges.length){
 $('challengeList').innerHTML='<div class="empty">No active challenges yet.</div>';
 return;
 }
-
 $('challengeList').innerHTML=challenges.map(c=>{
 const p=byId[c.id]||{progress:0,claimed:false};
 const current=Math.min(Number(p.progress||0),Number(c.goal_amount));
@@ -556,18 +510,10 @@ const goal=Number(c.goal_amount)||1;
 const percent=Math.min(100,Math.round(current/goal*100));
 const complete=current>=goal;
 const claimed=p.claimed===true;
-
 let status='In Progress';
 let statusClass='status-progress';
-
-if(claimed){
-status='Claimed';
-statusClass='status-claimed';
-}else if(complete){
-status='Complete!';
-statusClass='status-complete';
-}
-
+if(claimed){status='Claimed';statusClass='status-claimed';}
+else if(complete){status='Complete!';statusClass='status-complete';}
 return `
 <article class="challenge-card">
 <div class="challenge-top">
@@ -576,8 +522,7 @@ return `
 </div>
 <div class="challenge-desc">${esc(c.description)}</div>
 <div class="challenge-progress-text">
-<span>Progress</span>
-<strong>${fmt(current)} / ${fmt(goal)}</strong>
+<span>Progress</span><strong>${fmt(current)} / ${fmt(goal)}</strong>
 </div>
 <div class="progress-track">
 <div class="progress-fill ${complete?'complete':''}" style="width:${percent}%"></div>
@@ -586,12 +531,9 @@ return `
 <span class="reward-pill">🪙 ${fmt(c.reward_coins)} coins</span>
 <span class="reward-pill">🧪 ${fmt(c.reward_luck_potions)} Luck Potions</span>
 </div>
-${complete&&!claimed?`
-<button class="claim-btn" data-claim="${c.id}">CLAIM REWARD</button>
-`:''}
+${complete&&!claimed?`<button class="claim-btn" data-claim="${c.id}">CLAIM REWARD</button>`:''}
 </article>`;
 }).join('');
-
 document.querySelectorAll('[data-claim]').forEach(button=>{
 button.addEventListener('click',()=>claimChallenge(button.dataset.claim,button));
 });
@@ -599,32 +541,21 @@ button.addEventListener('click',()=>claimChallenge(button.dataset.claim,button))
 
 async function claimChallenge(challengeId,button){
 if(!currentUser)return;
-
 button.disabled=true;
 button.textContent='CLAIMING…';
 $('challengeMessage').textContent='';
-
-const {data,error}=await db.rpc('claim_challenge',{
-p_challenge_id:Number(challengeId)
-});
-
+const {data,error}=await db.rpc('claim_challenge',{p_challenge_id:Number(challengeId)});
 if(error){
 $('challengeMessage').textContent='Could not claim reward: '+error.message;
 button.disabled=false;
 button.textContent='CLAIM REWARD';
 return;
 }
-
-$('challengeMessage').textContent=
-'🎉 Reward claimed! +' +
-fmt(data?.coins)+' coins and +' +
-fmt(data?.luck_potions)+' Luck Potions!';
-
+$('challengeMessage').textContent='🎉 Reward claimed! +'+fmt(data?.coins)+' coins and +'+fmt(data?.luck_potions)+' Luck Potions!';
 await refreshProfile();
 await loadChallenges();
 }
 
-/* UPDATED UPGRADE PRICES */
 function upgradeCost(kind){
 if(kind==='speed')return Math.floor(100*Math.pow(1.35,Number(profile.speed_level)-1));
 if(kind==='luck')return Math.floor(150*Math.pow(1.4,Number(profile.luck_level)-1));
@@ -635,9 +566,7 @@ return 10000;
 
 function renderUpgrades(){
 if(!profile)return;
-
 const autoUnlocked=profile.auto_roll_unlocked===true;
-
 const upgrades=[
 ['speed','Roll speed','Faster roll animations. Each level makes rolling quicker.','Level '+profile.speed_level],
 ['luck','Better luck','Improve your chances of finding rare items.','Level '+profile.luck_level],
@@ -645,27 +574,17 @@ const upgrades=[
 ['coin','Coin Bonus','Earn more coins from every roll.','Level '+(profile.coin_level||1)],
 ['auto','Auto Roll','Unlock automatic rolling. Start and stop whenever you want.',autoUnlocked?'UNLOCKED':'Permanent unlock']
 ];
-
 $('upgradeGrid').innerHTML=upgrades.map(([kind,title,desc,level])=>{
 const cost=upgradeCost(kind);
 const owned=kind==='auto'&&autoUnlocked;
-const maxed=
-(kind==='speed'&&Number(profile.speed_level)>=70)||
-(kind==='luck'&&Number(profile.luck_level)>=70)||
-(kind==='multi'&&Number(profile.multi_level)>=20)||
-(kind==='coin'&&Number(profile.coin_level)>=70);
+const maxed=(kind==='speed'&&Number(profile.speed_level)>=70)||(kind==='luck'&&Number(profile.luck_level)>=70)||(kind==='multi'&&Number(profile.multi_level)>=20)||(kind==='coin'&&Number(profile.coin_level)>=70);
 const cannotAfford=Number(profile.coins)<cost;
-
 return `<article class="card upgrade">
-<div class="tag">${level}</div>
-<h3>${title}</h3>
-<p>${desc}</p>
+<div class="tag">${level}</div><h3>${title}</h3><p>${desc}</p>
 <button data-upgrade="${kind}" ${owned||maxed||cannotAfford?'disabled':''}>
 ${owned?'Already unlocked':maxed?'MAX LEVEL':(kind==='auto'?'Unlock · ':'Upgrade · ')+fmt(cost)+' coins'}
-</button>
-</article>`;
+</button></article>`;
 }).join('');
-
 document.querySelectorAll('[data-upgrade]').forEach(b=>{
 b.addEventListener('click',()=>buyUpgrade(b.dataset.upgrade,b));
 });
@@ -674,67 +593,43 @@ b.addEventListener('click',()=>buyUpgrade(b.dataset.upgrade,b));
 async function buyUpgrade(kind,button){
 button.disabled=true;
 button.textContent='Upgrading…';
-
 const {error}=await db.rpc('buy_upgrade',{upgrade_kind:kind});
-
 if(error){
 alert(error.message);
 button.disabled=false;
 await refreshProfile();
 return;
 }
-
 await refreshProfile();
 await loadChallenges();
-
-if(kind==='auto'){
-alert('Auto Roll unlocked! Go to Home to use it.');
-}
+if(kind==='auto')alert('Auto Roll unlocked! Go to Home to use it.');
 }
 
 async function performOneRoll(){
 if(rolling||!currentUser||!profile)return false;
-
 rolling=true;
 $('rollBtn').disabled=true;
 $('rollBtn').textContent='ROLLING…';
 $('rollResult').innerHTML='';
-
 try{
 const speedLevel=Math.min(70,Math.max(1,Number(profile.speed_level)||1));
 const delay=1400-((speedLevel-1)*(1150/69));
-
 await new Promise(r=>setTimeout(r,delay));
-
 const {data,error}=await db.rpc('perform_roll');
 if(error)throw error;
-
 const results=data||[];
 if(!results.length)throw new Error('The roll returned no items. Check the perform_roll function.');
-
 $('rollResult').innerHTML=results.map(item=>`
-<div class="result">
-<div class="eyebrow">YOU ROLLED</div>
-<strong>${esc(item.item_name)}</strong>
-<div class="tag">${esc(item.rarity)}</div>
-</div>`).join('');
-
+<div class="result"><div class="eyebrow">YOU ROLLED</div>
+<strong>${esc(item.item_name)}</strong><div class="tag">${esc(item.rarity)}</div></div>`).join('');
 await Promise.all([
-refreshProfile(),
-loadInventory(),
-loadRecent(),
-loadLeaderboard(),
-loadChallenges(),
-loadBestFind()
+refreshProfile(),loadInventory(),loadRecent(),loadLeaderboard(),loadChallenges(),loadBestFind()
 ]);
-
 return true;
-
 }catch(err){
 $('rollResult').innerHTML=`<div class="result">${esc(err.message||'Something went wrong.')}</div>`;
 $('rollNote').textContent='Something went wrong. Check the message above.';
 return false;
-
 }finally{
 rolling=false;
 $('rollBtn').textContent='✦ ROLL ✦';
@@ -746,32 +641,20 @@ $('rollBtn').addEventListener('click',async()=>{
 if(autoRunning)return;
 $('rollNote').textContent='Good luck…';
 await performOneRoll();
-if(!autoRunning){
-$('rollNote').textContent='Roll again whenever you are ready!';
-}
+if(!autoRunning)$('rollNote').textContent='Roll again whenever you are ready!';
 });
 
 async function startAutoRoll(){
 if(autoRunning||!profile||profile.auto_roll_unlocked!==true)return;
-
 autoRunning=true;
 $('autoStatus').textContent='AUTO ROLL IS RUNNING';
 $('autoStartBtn').disabled=true;
 $('rollBtn').disabled=true;
-
 while(autoRunning){
 const success=await performOneRoll();
-
-if(!success){
-stopAutoRoll();
-break;
+if(!success){stopAutoRoll();break;}
+if(autoRunning)await new Promise(resolve=>setTimeout(resolve,500));
 }
-
-if(autoRunning){
-await new Promise(resolve=>setTimeout(resolve,500));
-}
-}
-
 $('autoStartBtn').disabled=false;
 }
 
@@ -783,49 +666,34 @@ $('autoStartBtn').disabled=false;
 
 $('autoStartBtn').addEventListener('click',startAutoRoll);
 $('autoStopBtn').addEventListener('click',stopAutoRoll);
-
 $('refreshChallengesBtn').addEventListener('click',loadChallenges);
 
-/* LIVE SUPABASE PRESENCE + EXISTING DATABASE UPDATES */
+/* LIVE SUPABASE PRESENCE */
 function subscribeLive(){
 if(realtimeChannel){
 db.removeChannel(realtimeChannel);
 realtimeChannel=null;
 }
-
 onlineUserIds.clear();
 
 const channel=db.channel('friends-rng-online',{
-config:{
-presence:{
-key:String(currentUser.id)
-}
-}
+config:{presence:{key:String(currentUser.id)}}
 });
-
 realtimeChannel=channel;
 
-/* When someone joins, leaves, or reconnects, update the dots */
 channel.on('presence',{event:'sync'},()=>{
 const state=channel.presenceState();
 const ids=new Set();
-
 Object.entries(state).forEach(([key,metas])=>{
 ids.add(String(key));
-
 (metas||[]).forEach(meta=>{
 if(meta.user_id)ids.add(String(meta.user_id));
 });
 });
-
 onlineUserIds=ids;
-
-if(currentUser){
-loadLeaderboard();
-}
+if(currentUser)loadLeaderboard();
 });
 
-/* Keep the existing live profile and challenge updates */
 channel.on('postgres_changes',{event:'*',schema:'public',table:'profiles'},()=>{
 refreshProfile();
 loadLeaderboard();
@@ -834,12 +702,9 @@ loadLeaderboard();
 loadLeaderboard();
 })
 .on('postgres_changes',{event:'*',schema:'public',table:'player_challenges'},()=>{
-if($('tab-challenges').classList.contains('hidden')===false){
-loadChallenges();
-}
+if(!$('tab-challenges').classList.contains('hidden'))loadChallenges();
 });
 
-/* Mark this player online after connecting */
 channel.subscribe(async status=>{
 if(status==='SUBSCRIBED'){
 const {error}=await channel.track({
@@ -847,10 +712,7 @@ user_id:currentUser.id,
 username:profile?.username||'Player',
 online_at:new Date().toISOString()
 });
-
-if(error){
-console.error('Could not set online status:',error);
-}
+if(error)console.error('Could not set online status:',error);
 }else if(status==='CHANNEL_ERROR'||status==='TIMED_OUT'){
 console.error('Live connection issue:',status);
 }
@@ -864,11 +726,7 @@ return String(value??'').replace(/[&<>"']/g,c=>({
 }
 
 db.auth.getSession().then(({data,error})=>{
-if(error){
-console.error(error);
-return;
-}
-
+if(error){console.error(error);return;}
 if(data.session){
 bootGame().catch(err=>{
 console.error(err);
